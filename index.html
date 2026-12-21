@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ffffff">
+
+    <title>MATHIX | Smart Calculator</title>
+
+    <meta name="description" content="MATHIX - Your all-in-one offline smart calculator.">
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="assets/images/logo.png">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="app">
+
+        <aside id="sidebar">
+            <div class="brand">
+                <img src="assets/images/logo.png" alt="MATHIX Logo">
+                <span>MATHIX</span>
+            </div>
+
+            <nav id="navigation">
+                <button class="nav-item active" data-page="home">Home</button>
+                <button class="nav-item" data-page="basic">Basic Calculator</button>
+                <button class="nav-item" data-page="scientific">Scientific Calculator</button>
+                <button class="nav-item" data-page="time">Time Calculator</button>
+                <button class="nav-item" data-page="date">Date Calculator</button>
+                <button class="nav-item" data-page="converter">Unit Converter</button>
+                <button class="nav-item" data-page="percentage">Percentage Calculator</button>
+                <button class="nav-item" data-page="age">Age Calculator</button>
+                <button class="nav-item" data-page="history">History</button>
+                <button class="nav-item" data-page="settings">Settings</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <span>MATHIX v1.0</span>
+                <span>Calculate Everything</span>
+            </div>
+        </aside>
+
+        <main id="main-content">
+
+            <header id="topbar">
+                <button id="menuButton" aria-label="Toggle menu">☰</button>
+
+                <div class="page-heading">
+                    <h2 id="pageTitle">Calculator</h2>
+                    <p id="currentDate"></p>
+                </div>
+
+                <button id="themeButton" aria-label="Toggle theme">◐</button>
+            </header>
+
+            <section id="content">
+
+                <div id="calculatorPage">
+
+                    <div class="welcome-section">
+                        <div>
+                            <h1>Welcome to MATHIX</h1>
+                            <p>Your smart calculator for everything.</p>
+                        </div>
+                    </div>
+
+                    <div class="calculator-container">
+
+                        <div class="calculator-display">
+                            <div id="expression">0</div>
+                            <div id="result">0</div>
+                        </div>
+
+                        <div id="calculatorButtons" class="calculator-buttons">
+                            <button data-action="clear">AC</button>
+                            <button data-action="delete">DEL</button>
+                            <button data-value="%">%</button>
+                            <button data-value="/">÷</button>
+
+                            <button data-value="7">7</button>
+                            <button data-value="8">8</button>
+                            <button data-value="9">9</button>
+                            <button data-value="*">×</button>
+
+                            <button data-value="4">4</button>
+                            <button data-value="5">5</button>
+                            <button data-value="6">6</button>
+                            <button data-value="-">−</button>
+
+                            <button data-value="1">1</button>
+                            <button data-value="2">2</button>
+                            <button data-value="3">3</button>
+                            <button data-value="+">+</button>
+
+                            <button data-action="sign">+/−</button>
+                            <button data-value="0">0</button>
+                            <button data-value=".">.</button>
+                            <button data-action="calculate">=</button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
