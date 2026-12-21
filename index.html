@@ -1,18 +1,20 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#101828">
 
     <title>MATHIX | Smart Calculator</title>
 
     <meta name="description" content="MATHIX - Your all-in-one offline smart calculator.">
 
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="assets/images/logo.png">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/images/logo.png">
+    <link rel="apple-touch-icon" href="./assets/images/logo.png">
 
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="./style.css">
 </head>
 
 <body>
@@ -21,7 +23,7 @@
 
         <aside id="sidebar">
             <div class="brand">
-                <img src="assets/images/logo.png" alt="MATHIX Logo">
+                <img src="./assets/images/logo.png" alt="MATHIX Logo">
                 <span>MATHIX</span>
             </div>
 
@@ -76,6 +78,7 @@
                         </div>
 
                         <div id="calculatorButtons" class="calculator-buttons">
+
                             <button data-action="clear">AC</button>
                             <button data-action="delete">DEL</button>
                             <button data-value="%">%</button>
@@ -100,6 +103,7 @@
                             <button data-value="0">0</button>
                             <button data-value=".">.</button>
                             <button data-action="calculate">=</button>
+
                         </div>
 
                     </div>
@@ -112,7 +116,30 @@
 
     </div>
 
-    <script src="script.js"></script>
+    <script src="./script.js"></script>
+
+    <!-- MATHIX Offline Service Worker Registration -->
+    <script>
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+
+                navigator.serviceWorker.register("./service-worker.js")
+                    .then((registration) => {
+                        console.log(
+                            "MATHIX Offline Support Activated",
+                            registration.scope
+                        );
+                    })
+                    .catch((error) => {
+                        console.error(
+                            "MATHIX Service Worker Error:",
+                            error
+                        );
+                    });
+
+            });
+        }
+    </script>
 
 </body>
 </html>
