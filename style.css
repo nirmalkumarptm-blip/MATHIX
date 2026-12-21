@@ -24,15 +24,13 @@
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
     background: var(--background);
     color: var(--text);
     min-height: 100vh;
 }
 
-button,
-input,
-select {
+button, input, select {
     font: inherit;
 }
 
@@ -51,8 +49,8 @@ button {
 
 #sidebar {
     width: 255px;
-    background: var(--sidebar);
-    border-right: 1px solid var(--border);
+    background: #111111;
+    border-right: 1px solid #252525;
     padding: 25px 16px;
     display: flex;
     flex-direction: column;
@@ -89,18 +87,18 @@ button {
 .nav-item {
     text-align: left;
     background: transparent;
-    color: #b0b0b0;
+    color: #a5a5a5;
     padding: 13px 15px;
     border-radius: 10px;
     font-size: 14px;
     font-weight: 600;
-    transition: 0.2s;
+    transition: background 0.2s, color 0.2s;
 }
 
 .nav-item:hover,
 .nav-item.active {
     background: #303030;
-    color: white;
+    color: #ffffff;
 }
 
 .sidebar-footer {
@@ -206,6 +204,8 @@ button {
     max-width: 100%;
 }
 
+/* BASIC BUTTON GRID */
+
 .calculator-buttons {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -219,13 +219,13 @@ button {
     aspect-ratio: 1 / 1;
     border-radius: 50%;
     background: var(--number);
-    color: white;
+    color: #ffffff;
     font-size: clamp(21px, 5vw, 27px);
     font-weight: 400;
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: transform 0.12s, filter 0.12s;
+    transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
 }
 
 .calculator-buttons button:hover,
@@ -236,7 +236,10 @@ button {
 .calculator-buttons button:active,
 .scientific-buttons button:active {
     transform: scale(0.91);
+    filter: brightness(1.4);
 }
+
+/* ORANGE OPERATORS */
 
 .calculator-buttons button:nth-child(4),
 .calculator-buttons button:nth-child(8),
@@ -244,10 +247,12 @@ button {
 .calculator-buttons button:nth-child(16),
 .calculator-buttons button[data-action="calculate"] {
     background: var(--operator);
-    color: white;
+    color: #ffffff;
     font-size: 29px;
     font-weight: 500;
 }
+
+/* UTILITY BUTTONS */
 
 .calculator-buttons button[data-action="clear"],
 .calculator-buttons button[data-action="delete"],
@@ -277,7 +282,7 @@ button {
     padding: 9px 13px;
     border-radius: 20px;
     background: #303030;
-    color: #ff9f0a;
+    color: var(--operator);
     font-size: 13px;
     font-weight: 700;
 }
@@ -304,7 +309,7 @@ button {
 .scientific-buttons button[data-value="e"],
 .scientific-buttons button[data-action="square"] {
     background: #242424;
-    color: #ff9f0a;
+    color: var(--operator);
     font-size: clamp(14px, 2.8vw, 18px);
     font-weight: 600;
 }
@@ -324,7 +329,7 @@ button {
 .scientific-buttons button[data-value="+"],
 .scientific-buttons button[data-action="calculate"] {
     background: var(--operator);
-    color: white;
+    color: #ffffff;
     font-size: 23px;
     font-weight: 600;
 }
@@ -358,8 +363,6 @@ button {
     line-height: 1.6;
 }
 
-/* TIME MODE */
-
 .time-mode-section {
     display: flex;
     flex-direction: column;
@@ -390,8 +393,6 @@ button {
     border-color: var(--operator);
 }
 
-/* TIME ENTRY HEADER */
-
 .time-entries-header {
     display: flex;
     justify-content: space-between;
@@ -419,8 +420,6 @@ button {
 #addTimeRow:hover {
     background: #333333;
 }
-
-/* TIME ROWS */
 
 #timeRows {
     display: flex;
@@ -523,7 +522,10 @@ button {
     background: #402222;
 }
 
-/* TIME RESULT */
+.remove-time-row:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
 
 .time-result-card {
     margin-top: 30px;
@@ -600,8 +602,6 @@ button {
     text-align: center;
 }
 
-/* TIME INFO */
-
 .time-info {
     margin-top: 25px;
     padding: 17px;
@@ -641,7 +641,6 @@ body.dark {
 /* MOBILE */
 
 @media (max-width: 768px) {
-
     #sidebar {
         transform: translateX(-100%);
         box-shadow: none;
@@ -710,8 +709,6 @@ body.dark {
         font-size: clamp(14px, 4vw, 19px);
     }
 
-    /* TIME MOBILE */
-
     .time-calculator {
         margin: 10px auto;
         padding: 18px 13px;
@@ -771,7 +768,6 @@ body.dark {
 }
 
 @media (max-width: 360px) {
-
     .calculator-buttons {
         gap: 9px;
     }
@@ -811,7 +807,6 @@ body.dark {
 }
 
 @media (min-width: 1200px) {
-
     .calculator-container {
         max-width: 410px;
     }
