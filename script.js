@@ -1,8 +1,9 @@
 
 document.addEventListener("DOMContentLoaded", () => {
+    "use strict";
 
     // ==========================================
-    // STORAGE AND COMMON HELPERS
+    // MATHIX - SMART OFFLINE CALCULATOR
     // ==========================================
 
     const HISTORY_KEY = "mathix_calculation_history";
@@ -11,53 +12,303 @@ document.addEventListener("DOMContentLoaded", () => {
     const VIBRATION_KEY = "mathix_vibration";
     const ANGLE_KEY = "mathix_angle_mode";
 
+    const $ = (id) => document.getElementById(id);
+
+    const elements = {
+        sidebar: $("sidebar"),
+        menuButton: $("menuButton"),
+        themeButton: $("themeButton"),
+        pageTitle: $("pageTitle"),
+        currentDate: $("currentDate"),
+
+        expression: $("expression"),
+        result: $("result"),
+        calculatorButtons: $("calculatorButtons"),
+
+        scientificExpression: $("scientificExpression"),
+        scientificResult: $("scientificResult"),
+        scientificButtons: $("scientificButtons"),
+        angleButton: $("angleButton"),
+
+        timeOperation: $("timeOperation"),
+        addTimeRow: $("addTimeRow"),
+        timeRows: $("timeRows"),
+        timeResult: $("timeResult"),
+        timeResultDetails: $("timeResultDetails"),
+        copyTimeResult: $("copyTimeResult"),
+        clearTimeCalculator: $("clearTimeCalculator"),
+        timeError: $("timeError"),
+
+        dateMode: $("dateMode"),
+        dateStart: $("dateStart"),
+        dateEnd: $("dateEnd"),
+        dateEndGroup: $("dateEndGroup"),
+        dateAmountGroup: $("dateAmountGroup"),
+        dateDays: $("dateDays"),
+        dateMonths: $("dateMonths"),
+        dateYears: $("dateYears"),
+        dateResult: $("dateResult"),
+        dateResultDetails: $("dateResultDetails"),
+        copyDateResult: $("copyDateResult"),
+        clearDateCalculator: $("clearDateCalculator"),
+        dateError: $("dateError"),
+
+        unitCategory: $("unitCategory"),
+        unitFrom: $("unitFrom"),
+        unitTo: $("unitTo"),
+        unitFromValue: $("unitFromValue"),
+        unitToValue: $("unitToValue"),
+        unitResult: $("unitResult"),
+        unitResultDetails: $("unitResultDetails"),
+        swapUnits: $("swapUnits"),
+        copyUnitResult: $("copyUnitResult"),
+        clearUnitConverter: $("clearUnitConverter"),
+        unitError: $("unitError"),
+
+        percentageMode: $("percentageMode"),
+        percentageValueOne: $("percentageValueOne"),
+        percentageValueTwo: $("percentageValueTwo"),
+        percentageValueThree: $("percentageValueThree"),
+        percentageLabelOne: $("percentageLabelOne"),
+        percentageLabelTwo: $("percentageLabelTwo"),
+        percentageThirdGroup: $("percentageThirdGroup"),
+        percentageResult: $("percentageResult"),
+        percentageDetails: $("percentageDetails"),
+        percentageError: $("percentageError"),
+        copyPercentageResult: $("copyPercentageResult"),
+        clearPercentageCalculator: $("clearPercentageCalculator"),
+
+        birthDate: $("birthDate"),
+        ageAsOf: $("ageAsOf"),
+        ageResult: $("ageResult"),
+        ageDetails: $("ageDetails"),
+        ageTotalDays: $("ageTotalDays"),
+        ageNextBirthday: $("ageNextBirthday"),
+        ageError: $("ageError"),
+        copyAgeResult: $("copyAgeResult"),
+        clearAgeCalculator: $("clearAgeCalculator"),
+
+        historyFilter: $("historyFilter"),
+        historyList: $("historyList"),
+        historyEmpty: $("historyEmpty"),
+        historyCount: $("historyCount"),
+        clearHistory: $("clearHistory"),
+
+        soundToggle: $("soundToggle"),
+        vibrationToggle: $("vibrationToggle"),
+        settingsThemeButton: $("settingsThemeButton"),
+        settingsAngleButton: $("settingsAngleButton")
+    };
+
+    const pageTitles = {
+        home: "Dashboard",
+        basic: "Calculator",
+        scientific: "Scientific Calculator",
+        time: "Time Calculator",
+        date: "Date Calculator",
+        converter: "Unit Converter",
+        percentage: "Percentage Calculator",
+        age: "Age Calculator",
+        history: "Calculation History",
+        settings: "Settings"
+    };
+
+    let basicExpression = "";
+    let scientificExpression = "";
+    let lastTimeResult = "";
+    let lastDateResult = "";
+    let lastUnitResult = "";
+    let lastPercentageResult = "";
+    let lastAgeResult = "";
+
+    let history = readStorage(HISTORY_KEY, []);
+    if (!Array.isArray(history)) history = [];
+
+    let soundEnabled = readStorage(SOUND_KEY, true);
+    let vibrationEnabled = readStorage(VIBRATION_KEY, true);
+    let angleMode = readStorage(ANGLE_KEY, "DEG");
+
+    // ==========================================
+    // STORAGE
+    // ==========================================
+
     function readStorage(key, fallback) {
         try {
             const value = localStorage.getItem(key);
-            return value === null ? fallback : value;
-        } catch (error) {
+            return value === null ? fallback : JSON.parse(value);
+        } catch {
             return fallback;
         }
     }
 
-    function writeStorage(key, value) {
+    function saveStorage(key, value) {
         try {
-            localStorage.setItem(key, value);
+            localStorage.setItem(key, JSON.stringify(value));
         } catch (error) {
-            console.error("Storage error:", error);
+            console.warn("MATHIX storage error:", error);
         }
     }
 
-    function formatNumber(number) {
-        if (!Number.isFinite(Number(number))) return "Error";
+    function saveHistory() {
+        history = history.slice(0, 500);
+        saveStorage(HISTORY_KEY, history);
+        renderHistory();
+    }
 
-        return Number(number).toLocaleString("en-IN", {
-            maximumFractionDigits: 10
+    // ==========================================
+    // COMMON HELPERS
+    // ==========================================
+
+    function formatNumber(value, maximumFractionDigits = 10) {
+        if (!Number.isFinite(value)) return "Error";
+
+        const rounded = Number(value.toFixed(maximumFractionDigits));
+
+        return rounded.toLocaleString("en-IN", {
+            maximumFractionDigits,
+            useGrouping: true
         });
     }
 
-    function cleanNumber(number) {
-        return Number(Number(number).toPrecision(12));
+    function plainNumber(value, maximumFractionDigits = 10) {
+        if (!Number.isFinite(value)) return "Error";
+        return Number(value.toFixed(maximumFractionDigits)).toString();
     }
 
-    function getTodayISO() {
-        const date = new Date();
-        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-        return local.toISOString().slice(0, 10);
+    function showError(element, message) {
+        if (element) element.textContent = message || "";
     }
 
-    function parseISODate(value) {
+    function setText(element, value) {
+        if (element) element.textContent = value;
+    }
+
+    function addHistory(type, expression, result) {
+        history.unshift({
+            id: Date.now() + Math.random(),
+            type,
+            expression: String(expression),
+            result: String(result),
+            date: new Date().toISOString()
+        });
+
+        saveHistory();
+    }
+
+    function copyText(value) {
+        if (!value) return;
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(String(value))
+                .then(() => notify("Copied"))
+                .catch(() => fallbackCopy(value));
+        } else {
+            fallbackCopy(value);
+        }
+    }
+
+    function fallbackCopy(value) {
+        const textarea = document.createElement("textarea");
+        textarea.value = String(value);
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+            document.execCommand("copy");
+            notify("Copied");
+        } catch {
+            notify("Copy failed");
+        }
+
+        textarea.remove();
+    }
+
+    function notify(message) {
+        const existing = document.getElementById("mathixToast");
+
+        if (existing) existing.remove();
+
+        const toast = document.createElement("div");
+        toast.id = "mathixToast";
+        toast.textContent = message;
+
+        Object.assign(toast.style, {
+            position: "fixed",
+            bottom: "25px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            background: "var(--text-color, #fff)",
+            color: "var(--bg-color, #111)",
+            padding: "10px 20px",
+            borderRadius: "25px",
+            zIndex: "99999",
+            fontSize: "14px",
+            boxShadow: "0 4px 15px rgba(0,0,0,.25)"
+        });
+
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 1800);
+    }
+
+    function feedback() {
+        if (soundEnabled) {
+            try {
+                const AudioContextClass =
+                    window.AudioContext || window.webkitAudioContext;
+
+                if (AudioContextClass) {
+                    const audio = new AudioContextClass();
+                    const oscillator = audio.createOscillator();
+                    const gain = audio.createGain();
+
+                    oscillator.connect(gain);
+                    gain.connect(audio.destination);
+
+                    oscillator.frequency.value = 520;
+                    gain.gain.value = 0.035;
+
+                    oscillator.start();
+                    oscillator.stop(audio.currentTime + 0.035);
+
+                    oscillator.onended = () => audio.close();
+                }
+            } catch {
+                // Audio is optional.
+            }
+        }
+
+        if (vibrationEnabled && navigator.vibrate) {
+            navigator.vibrate(12);
+        }
+    }
+
+    function safeNumber(value) {
+        if (value === "" || value === null || value === undefined) {
+            return NaN;
+        }
+
+        const number = Number(value);
+        return Number.isFinite(number) ? number : NaN;
+    }
+
+    function dateFromInput(value) {
         if (!value) return null;
 
         const parts = value.split("-").map(Number);
-        if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+        if (parts.length !== 3) return null;
 
-        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+        const [year, month, day] = parts;
+        const date = new Date(year, month - 1, day);
+
         if (
-            date.getFullYear() !== parts[0] ||
-            date.getMonth() !== parts[1] - 1 ||
-            date.getDate() !== parts[2]
-        ) return null;
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
+        ) {
+            return null;
+        }
 
         date.setHours(0, 0, 0, 0);
         return date;
@@ -65,1038 +316,1145 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function formatDate(date) {
         return date.toLocaleDateString("en-IN", {
-            day: "numeric",
+            day: "2-digit",
             month: "long",
             year: "numeric"
         });
     }
 
-    function daysBetween(first, second) {
-        const a = Date.UTC(first.getFullYear(), first.getMonth(), first.getDate());
-        const b = Date.UTC(second.getFullYear(), second.getMonth(), second.getDate());
-        return Math.round((b - a) / 86400000);
-    }
-
-    async function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-            await navigator.clipboard.writeText(String(text));
-            return true;
-        }
-
-        const textarea = document.createElement("textarea");
-        textarea.value = String(text);
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-
-        const copied = document.execCommand("copy");
-        textarea.remove();
-
-        if (!copied) throw new Error("Copy failed");
-        return true;
-    }
-
-    function showCopyFeedback(button, originalText = "Copy Result") {
-        button.textContent = "Copied!";
-        setTimeout(() => {
-            button.textContent = originalText;
-        }, 1400);
+    function todayInputValue() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
     }
 
     // ==========================================
-    // ELEMENTS
+    // NAVIGATION
     // ==========================================
 
-    const sidebar = document.getElementById("sidebar");
-    const menuButton = document.getElementById("menuButton");
-    const themeButton = document.getElementById("themeButton");
-    const pageTitle = document.getElementById("pageTitle");
-    const currentDate = document.getElementById("currentDate");
-
-    const expressionDisplay = document.getElementById("expression");
-    const resultDisplay = document.getElementById("result");
-    const scientificExpression = document.getElementById("scientificExpression");
-    const scientificResult = document.getElementById("scientificResult");
-
-    const buttons = document.getElementById("calculatorButtons");
-    const scientificButtons = document.getElementById("scientificButtons");
-    const angleButton = document.getElementById("angleButton");
-
-    const calculatorPage = document.getElementById("calculatorPage");
-    const scientificPage = document.getElementById("scientificPage");
-    const timePage = document.getElementById("timePage");
-    const datePage = document.getElementById("datePage");
-    const converterPage = document.getElementById("converterPage");
-    const percentagePage = document.getElementById("percentagePage");
-    const agePage = document.getElementById("agePage");
-    const historyPage = document.getElementById("historyPage");
-    const settingsPage = document.getElementById("settingsPage");
-
-    const timeRows = document.getElementById("timeRows");
-    const timeOperation = document.getElementById("timeOperation");
-    const addTimeRowButton = document.getElementById("addTimeRow");
-    const timeResult = document.getElementById("timeResult");
-    const timeResultDetails = document.getElementById("timeResultDetails");
-    const copyTimeResultButton = document.getElementById("copyTimeResult");
-    const clearTimeCalculatorButton = document.getElementById("clearTimeCalculator");
-    const timeError = document.getElementById("timeError");
-
-    let expression = "";
-    let result = "0";
-    let justCalculated = false;
-    let scientificMode = false;
-
-    let angleMode = readStorage(ANGLE_KEY, "DEG");
-    let soundEnabled = readStorage(SOUND_KEY, "true") !== "false";
-    let vibrationEnabled = readStorage(VIBRATION_KEY, "true") !== "false";
-
-    if (currentDate) {
-        currentDate.textContent = new Date().toLocaleDateString("en-IN", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric"
-        });
-    }
-
-    // ==========================================
-    // HISTORY
-    // ==========================================
-
-    function getHistory() {
-        try {
-            const history = JSON.parse(readStorage(HISTORY_KEY, "[]"));
-            return Array.isArray(history) ? history : [];
-        } catch (error) {
-            return [];
-        }
-    }
-
-    function saveHistory(calculation, answer, type = "Basic") {
-        const history = getHistory();
-
-        history.unshift({
-            id: Date.now().toString() + Math.random().toString(16).slice(2),
-            expression: String(calculation),
-            result: String(answer),
-            date: new Date().toLocaleString("en-IN"),
-            type: type
-        });
-
-        writeStorage(HISTORY_KEY, JSON.stringify(history.slice(0, 500)));
-
-        if (historyPage && !historyPage.hidden) {
-            renderHistory();
-        }
-    }
-
-    function renderHistory() {
-        const list = document.getElementById("historyList");
-        const empty = document.getElementById("historyEmpty");
-        const filter = document.getElementById("historyFilter");
-        const count = document.getElementById("historyCount");
-
-        if (!list || !empty) return;
-
-        const allHistory = getHistory();
-        const selected = filter ? filter.value : "all";
-
-        const filtered = selected === "all"
-            ? allHistory
-            : allHistory.filter(item => item.type === selected);
-
-        list.innerHTML = "";
-
-        if (count) {
-            count.textContent = filtered.length + (
-                filtered.length === 1 ? " record" : " records"
+    function showPage(page) {
+        document.querySelectorAll("[data-page]").forEach((item) => {
+            item.classList.toggle(
+                "active",
+                item.dataset.page === page
             );
+        });
+
+        document.querySelectorAll(".page").forEach((section) => {
+            section.classList.toggle(
+                "active",
+                section.id === `${page}Page`
+            );
+        });
+
+        setText(elements.pageTitle, pageTitles[page] || "MATHIX");
+
+        if (elements.sidebar) {
+            elements.sidebar.classList.remove("open");
         }
 
-        empty.hidden = filtered.length !== 0;
-        list.hidden = filtered.length === 0;
+        if (elements.menuButton) {
+            elements.menuButton.setAttribute("aria-expanded", "false");
+        }
+    }
 
-        filtered.forEach(item => {
-            const card = document.createElement("div");
-            card.className = "history-item";
-
-            const top = document.createElement("div");
-            top.className = "history-item-top";
-
-            const type = document.createElement("span");
-            type.className = "history-type";
-            type.textContent = item.type || "Basic";
-
-            const date = document.createElement("span");
-            date.className = "history-date";
-            date.textContent = item.date || "";
-
-            top.append(type, date);
-
-            const calculation = document.createElement("div");
-            calculation.className = "history-expression";
-            calculation.textContent = item.expression;
-
-            const answer = document.createElement("div");
-            answer.className = "history-result";
-            answer.textContent = "= " + item.result;
-
-            const actions = document.createElement("div");
-            actions.className = "history-actions";
-
-            const copyButton = document.createElement("button");
-            copyButton.type = "button";
-            copyButton.textContent = "Copy";
-
-            copyButton.addEventListener("click", async () => {
-                try {
-                    await copyText(item.expression + " = " + item.result);
-                    copyButton.textContent = "Copied!";
-                    setTimeout(() => copyButton.textContent = "Copy", 1200);
-                } catch (error) {
-                    alert("Unable to copy.");
-                }
-            });
-
-            const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
-            deleteButton.textContent = "Delete";
-
-            deleteButton.addEventListener("click", () => {
-                const updated = getHistory().filter(entry => entry.id !== item.id);
-                writeStorage(HISTORY_KEY, JSON.stringify(updated));
-                renderHistory();
-            });
-
-            actions.append(copyButton, deleteButton);
-            card.append(top, calculation, answer, actions);
-            list.appendChild(card);
+    document.querySelectorAll(".nav-item[data-page]").forEach((item) => {
+        item.addEventListener("click", () => {
+            showPage(item.dataset.page);
         });
-    }
+    });
 
-    const historyFilter = document.getElementById("historyFilter");
-    if (historyFilter) {
-        historyFilter.addEventListener("change", renderHistory);
-    }
+    if (elements.menuButton) {
+        elements.menuButton.addEventListener("click", () => {
+            if (!elements.sidebar) return;
 
-    const clearHistoryButton = document.getElementById("clearHistory");
-    if (clearHistoryButton) {
-        clearHistoryButton.addEventListener("click", () => {
-            if (!getHistory().length) return;
+            elements.sidebar.classList.toggle("open");
 
-            if (confirm("Delete all calculation history?")) {
-                writeStorage(HISTORY_KEY, "[]");
-                renderHistory();
-            }
+            elements.menuButton.setAttribute(
+                "aria-expanded",
+                elements.sidebar.classList.contains("open") ? "true" : "false"
+            );
         });
     }
 
     // ==========================================
-    // SOUND AND VIBRATION
+    // THEME
     // ==========================================
 
-    function playSound() {
-        if (!soundEnabled) return;
+    function applyTheme(theme) {
+        document.documentElement.dataset.theme = theme;
+        document.body.classList.toggle("light-theme", theme === "light");
 
-        try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return;
+        saveStorage(THEME_KEY, theme);
 
-            const audio = new AudioContextClass();
-            const oscillator = audio.createOscillator();
-            const gain = audio.createGain();
+        const icon = theme === "light" ? "☀" : "☾";
 
-            oscillator.type = "sine";
-            oscillator.frequency.value = 550;
-            gain.gain.value = 0.025;
+        if (elements.themeButton) {
+            elements.themeButton.textContent = icon;
+        }
 
-            oscillator.connect(gain);
-            gain.connect(audio.destination);
-            oscillator.start();
-            oscillator.stop(audio.currentTime + 0.04);
-            oscillator.onended = () => audio.close();
-        } catch (error) {
-            // Sound is optional.
+        if (elements.settingsThemeButton) {
+            elements.settingsThemeButton.textContent =
+                theme === "light" ? "Light Theme" : "Dark Theme";
         }
     }
 
-    function vibrate() {
-        if (vibrationEnabled && navigator.vibrate) {
-            navigator.vibrate(15);
-        }
+    function toggleTheme() {
+        const current = readStorage(THEME_KEY, "dark");
+        applyTheme(current === "dark" ? "light" : "dark");
+        feedback();
     }
 
-    function buttonFeedback() {
-        playSound();
-        vibrate();
+    if (elements.themeButton) {
+        elements.themeButton.addEventListener("click", toggleTheme);
     }
+
+    if (elements.settingsThemeButton) {
+        elements.settingsThemeButton.addEventListener("click", toggleTheme);
+    }
+
+    applyTheme(readStorage(THEME_KEY, "dark"));
 
     // ==========================================
-    // SAFE SCIENTIFIC EXPRESSION PARSER
+    // BASIC CALCULATOR EXPRESSION PARSER
     // ==========================================
 
-    function calculateFunction(name, value) {
-        let angle = value;
+    function tokenize(expression) {
+        const tokens = [];
+        const input = expression.replace(/,/g, "");
 
-        if (angleMode === "DEG") {
-            angle = value * Math.PI / 180;
-        }
-
-        switch (name) {
-            case "sin":
-                return Math.sin(angle);
-            case "cos":
-                return Math.cos(angle);
-            case "tan":
-                if (Math.abs(Math.cos(angle)) < 1e-12) {
-                    throw new Error("Undefined tangent");
-                }
-                return Math.tan(angle);
-            case "log":
-                if (value <= 0) throw new Error("Invalid logarithm");
-                return Math.log10(value);
-            case "ln":
-                if (value <= 0) throw new Error("Invalid logarithm");
-                return Math.log(value);
-            case "sqrt":
-                if (value < 0) throw new Error("Invalid square root");
-                return Math.sqrt(value);
-            default:
-                throw new Error("Unknown function");
-        }
-    }
-
-    function calculateExpression(input) {
-        const cleanInput = input.replace(/\s/g, "");
-        const tokens = cleanInput.match(
-            /[A-Za-z]+|(?:\d+\.?\d*|\.\d+)|[()+\-*\/%^]/g
-        );
-
-        if (!tokens || tokens.join("") !== cleanInput) {
-            throw new Error("Invalid expression");
-        }
+        const regex =
+            /\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?|([+\-*/^()%]))/gy;
 
         let position = 0;
 
-        function parseExpression() {
-            return parseAdditive();
-        }
+        while (position < input.length) {
+            regex.lastIndex = position;
+            const match = regex.exec(input);
 
-        function parseAdditive() {
-            let value = parseMultiplicative();
-
-            while (tokens[position] === "+" || tokens[position] === "-") {
-                const operator = tokens[position++];
-                const right = parseMultiplicative();
-                value = operator === "+" ? value + right : value - right;
+            if (!match) {
+                throw new Error("Invalid expression");
             }
 
-            return value;
-        }
+            position = regex.lastIndex;
 
-        function parseMultiplicative() {
-            let value = parseUnary();
+            if (match[1] !== undefined) {
+                const number = Number(
+                    match[1] + (match[2] ? "e" + match[2] : "")
+                );
 
-            while (tokens[position] === "*" || tokens[position] === "/") {
-                const operator = tokens[position++];
-                const right = parseUnary();
-
-                if (operator === "/" && right === 0) {
-                    throw new Error("Cannot divide by zero");
+                if (!Number.isFinite(number)) {
+                    throw new Error("Invalid number");
                 }
 
-                value = operator === "/" ? value / right : value * right;
+                tokens.push({ type: "number", value: number });
+            } else {
+                tokens.push({ type: "operator", value: match[3] });
             }
-
-            return value;
         }
 
-        function parseUnary() {
-            if (tokens[position] === "+") {
-                position++;
+        return tokens;
+    }
+
+    function evaluateExpression(expression) {
+        const tokens = tokenize(expression);
+        let index = 0;
+
+        function peek() {
+            return tokens[index];
+        }
+
+        function consume(value) {
+            const token = peek();
+
+            if (!token || token.value !== value) {
+                throw new Error("Invalid expression");
+            }
+
+            index++;
+        }
+
+        function parsePrimary() {
+            const token = peek();
+
+            if (!token) throw new Error("Incomplete expression");
+
+            if (token.value === "+") {
+                index++;
                 return parseUnary();
             }
 
-            if (tokens[position] === "-") {
-                position++;
+            if (token.value === "-") {
+                index++;
                 return -parseUnary();
             }
 
-            return parsePower();
+            if (token.value === "(") {
+                index++;
+                const value = parseAddition();
+                consume(")");
+                return value;
+            }
+
+            if (token.type === "number") {
+                index++;
+                return token.value;
+            }
+
+            throw new Error("Invalid expression");
         }
 
         function parsePower() {
             let value = parsePrimary();
 
-            if (tokens[position] === "^") {
-                position++;
+            if (peek() && peek().value === "^") {
+                index++;
                 value = Math.pow(value, parseUnary());
             }
 
             return value;
         }
 
-        function parsePrimary() {
-            let value;
-            const token = tokens[position];
+        function parseUnary() {
+            const token = peek();
 
-            if (token === "(") {
-                position++;
-                value = parseExpression();
-
-                if (tokens[position] !== ")") {
-                    throw new Error("Missing bracket");
-                }
-
-                position++;
-            } else if (token && /^(?:\d+\.?\d*|\.\d+)$/.test(token)) {
-                position++;
-                value = Number(token);
-            } else if (token && /^[A-Za-z]+$/.test(token)) {
-                position++;
-                const name = token.toLowerCase();
-
-                if (name === "pi") {
-                    value = Math.PI;
-                } else if (name === "e") {
-                    value = Math.E;
-                } else {
-                    if (tokens[position] !== "(") {
-                        throw new Error("Function bracket missing");
-                    }
-
-                    position++;
-                    const argument = parseExpression();
-
-                    if (tokens[position] !== ")") {
-                        throw new Error("Missing bracket");
-                    }
-
-                    position++;
-                    value = calculateFunction(name, argument);
-                }
-            } else {
-                throw new Error("Invalid number");
+            if (token && token.value === "+") {
+                index++;
+                return parseUnary();
             }
 
-            while (tokens[position] === "%") {
-                position++;
-                value /= 100;
+            if (token && token.value === "-") {
+                index++;
+                return -parseUnary();
+            }
+
+            return parsePower();
+        }
+
+        function parseMultiplication() {
+            let value = parseUnary();
+
+            while (peek() && ["*", "/", "%"].includes(peek().value)) {
+                const operator = peek().value;
+                index++;
+
+                const right = parseUnary();
+
+                if (operator === "*") value *= right;
+                if (operator === "/") {
+                    if (right === 0) throw new Error("Cannot divide by zero");
+                    value /= right;
+                }
+                if (operator === "%") {
+                    if (right === 0) throw new Error("Cannot divide by zero");
+                    value %= right;
+                }
             }
 
             return value;
         }
 
-        const answer = parseExpression();
+        function parseAddition() {
+            let value = parseMultiplication();
 
-        if (position !== tokens.length || !Number.isFinite(answer)) {
-            throw new Error("Invalid result");
-        }
+            while (peek() && ["+", "-"].includes(peek().value)) {
+                const operator = peek().value;
+                index++;
 
-        return cleanNumber(answer);
-    }
+                const right = parseMultiplication();
 
-    // ==========================================
-    // BASIC AND SCIENTIFIC CALCULATOR
-    // ==========================================
-
-    function updateDisplay() {
-        const text = expression || "0";
-
-        if (expressionDisplay) expressionDisplay.textContent = text;
-        if (scientificExpression) scientificExpression.textContent = text;
-        if (resultDisplay) resultDisplay.textContent = result;
-        if (scientificResult) scientificResult.textContent = result;
-
-        [resultDisplay, scientificResult].forEach(display => {
-            if (!display) return;
-
-            display.style.fontSize = display.textContent.length > 12
-                ? "clamp(28px, 7vw, 45px)"
-                : "";
-        });
-    }
-
-    function clearCalculator() {
-        expression = "";
-        result = "0";
-        justCalculated = false;
-        updateDisplay();
-    }
-
-    function deleteLast() {
-        justCalculated = false;
-        expression = expression.slice(0, -1);
-        result = expression || "0";
-        updateDisplay();
-    }
-
-    function addValue(value) {
-        const operators = ["+", "-", "*", "/", "^"];
-
-        if (justCalculated) {
-            if (!operators.includes(value) && value !== "%") {
-                expression = "";
-                result = "0";
+                value = operator === "+"
+                    ? value + right
+                    : value - right;
             }
-            justCalculated = false;
+
+            return value;
         }
 
-        const last = expression.slice(-1);
+        const result = parseAddition();
 
-        if (operators.includes(value)) {
-            if (!expression && value !== "-") return;
-
-            if (operators.includes(last)) {
-                expression = expression.slice(0, -1);
-            }
+        if (index !== tokens.length) {
+            throw new Error("Invalid expression");
         }
 
-        if (value === ".") {
-            const currentNumber = expression.split(/[+\-*/^()%]/).pop();
-
-            if (currentNumber.includes(".")) return;
-            if (!currentNumber) expression += "0";
+        if (!Number.isFinite(result)) {
+            throw new Error("Result is not finite");
         }
 
-        if (value === "%") {
-            if (!expression || /[+\-*/^%]$/.test(expression)) return;
-        }
-
-        expression += value;
-        result = expression;
-        updateDisplay();
+        return result;
     }
 
-    function addFunction(name) {
-        if (justCalculated) {
-            expression = "";
-            result = "0";
-            justCalculated = false;
-        }
-
-        expression += name + "(";
-        result = expression;
-        updateDisplay();
-    }
-
-    function squareNumber() {
-        if (!expression) return;
-        expression += "^2";
-        result = expression;
-        justCalculated = false;
-        updateDisplay();
-    }
-
-    function toggleSign() {
-        if (!expression) return;
-
-        if (justCalculated) {
-            expression = String(-Number(expression));
-            result = formatNumber(Number(expression));
-            justCalculated = false;
-        } else {
-            expression = expression.startsWith("-")
-                ? expression.substring(1)
-                : "-" + expression;
-
-            result = expression;
-        }
-
-        updateDisplay();
-    }
-
-    function calculate() {
-        if (!expression) return;
+    function calculateBasic() {
+        if (!basicExpression) return;
 
         try {
-            const calculation = expression;
-            const answer = calculateExpression(calculation);
-            const formatted = formatNumber(answer);
-
-            saveHistory(
-                calculation,
-                formatted,
-                scientificMode ? "Scientific" : "Basic"
-            );
-
-            expression = String(answer);
-            result = formatted;
-            justCalculated = true;
-            updateDisplay();
-        } catch (error) {
-            result = "Error";
-            justCalculated = false;
-            updateDisplay();
-            console.warn("Calculation error:", error.message);
+            const result = evaluateExpression(basicExpression);
+            setText(elements.result, formatNumber(result));
+        } catch {
+            setText(elements.result, "Error");
         }
     }
 
-    function handleButton(button) {
-        const value = button.dataset.value;
-        const action = button.dataset.action;
-        const functionName = button.dataset.function;
-
-        buttonFeedback();
-
-        if (value !== undefined) addValue(value);
-        if (functionName) addFunction(functionName);
-
-        switch (action) {
-            case "clear":
-                clearCalculator();
-                break;
-            case "delete":
-                deleteLast();
-                break;
-            case "calculate":
-                calculate();
-                break;
-            case "sign":
-                toggleSign();
-                break;
-            case "square":
-                squareNumber();
-                break;
-        }
+    function updateBasicDisplay() {
+        setText(elements.expression, basicExpression || "0");
+        calculateBasic();
     }
 
-    [buttons, scientificButtons].forEach(container => {
-        if (!container) return;
+    function basicInput(value) {
+        feedback();
 
-        container.addEventListener("click", event => {
+        if (value === "AC" || value === "C") {
+            basicExpression = "";
+            updateBasicDisplay();
+            return;
+        }
+
+        if (value === "⌫" || value === "DEL" || value === "BACKSPACE") {
+            basicExpression = basicExpression.slice(0, -1);
+            updateBasicDisplay();
+            return;
+        }
+
+        if (value === "=" || value === "ENTER") {
+            if (!basicExpression) return;
+
+            try {
+                const result = evaluateExpression(basicExpression);
+
+                addHistory(
+                    "Basic",
+                    basicExpression,
+                    plainNumber(result)
+                );
+
+                basicExpression = plainNumber(result);
+                updateBasicDisplay();
+            } catch {
+                setText(elements.result, "Error");
+            }
+
+            return;
+        }
+
+        const normalized = {
+            "×": "*",
+            "÷": "/",
+            "−": "-",
+            "x": "*"
+        }[value] || value;
+
+        if (!/^[0-9.+\-*/^()%]$/.test(normalized)) return;
+
+        if (basicExpression.length >= 100) return;
+
+        basicExpression += normalized;
+        updateBasicDisplay();
+    }
+
+    function getButtonValue(button) {
+        return (
+            button.dataset.value ||
+            button.dataset.action ||
+            button.dataset.number ||
+            button.getAttribute("aria-label") ||
+            button.textContent.trim()
+        );
+    }
+
+    if (elements.calculatorButtons) {
+        elements.calculatorButtons.addEventListener("click", (event) => {
             const button = event.target.closest("button");
-            if (button) handleButton(button);
+            if (!button) return;
+
+            basicInput(getButtonValue(button));
         });
-    });
+    }
+
+    // ==========================================
+    // SCIENTIFIC CALCULATOR
+    // ==========================================
+
+    function scientificTokenize(expression) {
+        const normalized = expression
+            .replace(/×/g, "*")
+            .replace(/÷/g, "/")
+            .replace(/−/g, "-")
+            .replace(/π/g, "pi")
+            .replace(/√/g, "sqrt");
+
+        const regex =
+            /\s*(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE]([+-]?\d+))?|([a-zA-Z]+)|([+\-*/^()%!,]))/gy;
+
+        const tokens = [];
+        let position = 0;
+
+        while (position < normalized.length) {
+            regex.lastIndex = position;
+            const match = regex.exec(normalized);
+
+            if (!match) throw new Error("Invalid expression");
+
+            position = regex.lastIndex;
+
+            if (match[1] !== undefined) {
+                tokens.push({
+                    type: "number",
+                    value: Number(
+                        match[1] + (match[2] ? "e" + match[2] : "")
+                    )
+                });
+            } else if (match[3]) {
+                tokens.push({
+                    type: "name",
+                    value: match[3].toLowerCase()
+                });
+            } else {
+                tokens.push({
+                    type: "operator",
+                    value: match[4]
+                });
+            }
+        }
+
+        return tokens;
+    }
+
+    function evaluateScientific(expression) {
+        const tokens = scientificTokenize(expression);
+        let index = 0;
+
+        function peek() {
+            return tokens[index];
+        }
+
+        function consume(value) {
+            if (!peek() || peek().value !== value) {
+                throw new Error("Invalid expression");
+            }
+            index++;
+        }
+
+        function factorial(number) {
+            if (
+                !Number.isInteger(number) ||
+                number < 0 ||
+                number > 170
+            ) {
+                throw new Error("Invalid factorial");
+            }
+
+            let result = 1;
+
+            for (let i = 2; i <= number; i++) {
+                result *= i;
+            }
+
+            return result;
+        }
+
+        function applyFunction(name, value) {
+            const radians = angleMode === "DEG"
+                ? value * Math.PI / 180
+                : value;
+
+            switch (name) {
+                case "sin":
+                    return Math.sin(radians);
+                case "cos":
+                    return Math.cos(radians);
+                case "tan":
+                    if (Math.abs(Math.cos(radians)) < 1e-12) {
+                        throw new Error("Undefined");
+                    }
+                    return Math.tan(radians);
+                case "asin":
+                    return angleMode === "DEG"
+                        ? Math.asin(value) * 180 / Math.PI
+                        : Math.asin(value);
+                case "acos":
+                    return angleMode === "DEG"
+                        ? Math.acos(value) * 180 / Math.PI
+                        : Math.acos(value);
+                case "atan":
+                    return angleMode === "DEG"
+                        ? Math.atan(value) * 180 / Math.PI
+                        : Math.atan(value);
+                case "sqrt":
+                    if (value < 0) throw new Error("Invalid square root");
+                    return Math.sqrt(value);
+                case "log":
+                    if (value <= 0) throw new Error("Invalid logarithm");
+                    return Math.log10(value);
+                case "ln":
+                    if (value <= 0) throw new Error("Invalid logarithm");
+                    return Math.log(value);
+                case "abs":
+                    return Math.abs(value);
+                case "floor":
+                    return Math.floor(value);
+                case "ceil":
+                    return Math.ceil(value);
+                case "round":
+                    return Math.round(value);
+                default:
+                    throw new Error("Unknown function");
+            }
+        }
+
+        function parsePrimary() {
+            const token = peek();
+
+            if (!token) throw new Error("Incomplete expression");
+
+            if (token.value === "+") {
+                index++;
+                return parseUnary();
+            }
+
+            if (token.value === "-") {
+                index++;
+                return -parseUnary();
+            }
+
+            if (token.value === "(") {
+                index++;
+                const value = parseAddition();
+                consume(")");
+                return value;
+            }
+
+            if (token.type === "number") {
+                index++;
+                return token.value;
+            }
+
+            if (token.type === "name") {
+                index++;
+
+                if (token.value === "pi") return Math.PI;
+                if (token.value === "e") return Math.E;
+
+                const name = token.value;
+
+                if (peek() && peek().value === "(") {
+                    index++;
+                    const argument = parseAddition();
+                    consume(")");
+                    return applyFunction(name, argument);
+                }
+
+                throw new Error("Unknown constant");
+            }
+
+            throw new Error("Invalid expression");
+        }
+
+        function parsePostfix() {
+            let value = parsePrimary();
+
+            while (peek() && peek().value === "!") {
+                index++;
+                value = factorial(value);
+            }
+
+            return value;
+        }
+
+        function parsePower() {
+            let value = parsePostfix();
+
+            if (peek() && peek().value === "^") {
+                index++;
+                value = Math.pow(value, parseUnary());
+            }
+
+            return value;
+        }
+
+        function parseUnary() {
+            if (peek() && peek().value === "+") {
+                index++;
+                return parseUnary();
+            }
+
+            if (peek() && peek().value === "-") {
+                index++;
+                return -parseUnary();
+            }
+
+            return parsePower();
+        }
+
+        function parseMultiplication() {
+            let value = parseUnary();
+
+            while (
+                peek() &&
+                ["*", "/", "%"].includes(peek().value)
+            ) {
+                const operator = peek().value;
+                index++;
+
+                const right = parseUnary();
+
+                if (operator === "*") value *= right;
+
+                if (operator === "/") {
+                    if (right === 0) throw new Error("Cannot divide by zero");
+                    value /= right;
+                }
+
+                if (operator === "%") {
+                    if (right === 0) throw new Error("Cannot divide by zero");
+                    value %= right;
+                }
+            }
+
+            return value;
+        }
+
+        function parseAddition() {
+            let value = parseMultiplication();
+
+            while (
+                peek() &&
+                ["+", "-"].includes(peek().value)
+            ) {
+                const operator = peek().value;
+                index++;
+
+                const right = parseMultiplication();
+
+                value = operator === "+"
+                    ? value + right
+                    : value - right;
+            }
+
+            return value;
+        }
+
+        const result = parseAddition();
+
+        if (index !== tokens.length || !Number.isFinite(result)) {
+            throw new Error("Invalid expression");
+        }
+
+        return result;
+    }
+
+    function updateScientificDisplay() {
+        setText(
+            elements.scientificExpression,
+            scientificExpression || "0"
+        );
+
+        if (!scientificExpression) {
+            setText(elements.scientificResult, "0");
+            return;
+        }
+
+        try {
+            const result = evaluateScientific(scientificExpression);
+            setText(elements.scientificResult, formatNumber(result));
+        } catch {
+            setText(elements.scientificResult, "—");
+        }
+    }
+
+    function scientificInput(value) {
+        feedback();
+
+        const aliases = {
+            "×": "*",
+            "÷": "/",
+            "−": "-",
+            "π": "pi",
+            "√": "sqrt",
+            "x²": "^2",
+            "xʸ": "^",
+            "10ˣ": "10^",
+            "eˣ": "e^",
+            "AC": "AC",
+            "DEL": "DEL",
+            "⌫": "DEL"
+        };
+
+        value = aliases[value] || value;
+
+        if (value === "AC" || value === "C") {
+            scientificExpression = "";
+            updateScientificDisplay();
+            return;
+        }
+
+        if (value === "DEL" || value === "BACKSPACE") {
+            scientificExpression = scientificExpression.slice(0, -1);
+            updateScientificDisplay();
+            return;
+        }
+
+        if (value === "=" || value === "ENTER") {
+            if (!scientificExpression) return;
+
+            try {
+                const result = evaluateScientific(scientificExpression);
+
+                addHistory(
+                    "Scientific",
+                    scientificExpression,
+                    plainNumber(result)
+                );
+
+                scientificExpression = plainNumber(result);
+                updateScientificDisplay();
+            } catch {
+                setText(elements.scientificResult, "Error");
+            }
+
+            return;
+        }
+
+        const allowed =
+            /^[0-9.+\-*/^()%!,a-zA-Zπ√×÷−²ʸ]$/;
+
+        if (
+            !allowed.test(value) &&
+            ![
+                "sin", "cos", "tan", "asin", "acos", "atan",
+                "log", "ln", "sqrt", "abs", "floor", "ceil",
+                "round", "pi", "e"
+            ].includes(value)
+        ) {
+            return;
+        }
+
+        scientificExpression += value;
+        updateScientificDisplay();
+    }
+
+    if (elements.scientificButtons) {
+        elements.scientificButtons.addEventListener("click", (event) => {
+            const button = event.target.closest("button");
+            if (!button) return;
+
+            scientificInput(getButtonValue(button));
+        });
+    }
 
     function updateAngleMode() {
-        if (angleButton) {
-            angleButton.textContent = angleMode;
-            angleButton.dataset.mode = angleMode;
-        }
-
-        const settingsAngleButton = document.getElementById("settingsAngleButton");
-        if (settingsAngleButton) settingsAngleButton.textContent = angleMode;
+        setText(elements.angleButton, angleMode);
+        setText(elements.settingsAngleButton, angleMode);
+        updateScientificDisplay();
     }
 
-    if (angleButton) {
-        angleButton.addEventListener("click", () => {
-            buttonFeedback();
-            angleMode = angleMode === "DEG" ? "RAD" : "DEG";
-            writeStorage(ANGLE_KEY, angleMode);
-            updateAngleMode();
-        });
+    function toggleAngleMode() {
+        angleMode = angleMode === "DEG" ? "RAD" : "DEG";
+        saveStorage(ANGLE_KEY, angleMode);
+        updateAngleMode();
+        feedback();
+    }
+
+    if (elements.angleButton) {
+        elements.angleButton.addEventListener("click", toggleAngleMode);
+    }
+
+    if (elements.settingsAngleButton) {
+        elements.settingsAngleButton.addEventListener("click", toggleAngleMode);
     }
 
     // ==========================================
     // TIME CALCULATOR
     // ==========================================
 
-    const MAX_TIME_ROWS = 100;
-    let lastTimeCalculation = null;
+    function createTimeRow() {
+        if (!elements.timeRows) return;
 
-    function padTime(number) {
-        return String(number).padStart(2, "0");
-    }
+        const count = elements.timeRows.querySelectorAll(".time-row").length;
 
-    function formatTime(totalMinutes) {
-        const negative = totalMinutes < 0;
-        const absolute = Math.abs(totalMinutes);
-        const hours = Math.floor(absolute / 60);
-        const minutes = absolute % 60;
+        if (count >= 100) {
+            showError(elements.timeError, "Maximum 100 time entries allowed.");
+            return;
+        }
 
-        return (negative ? "-" : "") + padTime(hours) + ":" + padTime(minutes);
-    }
-
-    function getTimeDescription(totalMinutes) {
-        const absolute = Math.abs(totalMinutes);
-        const hours = Math.floor(absolute / 60);
-        const minutes = absolute % 60;
-        const parts = [];
-
-        if (hours) parts.push(hours + (hours === 1 ? " hour" : " hours"));
-        if (minutes) parts.push(minutes + (minutes === 1 ? " minute" : " minutes"));
-
-        return (totalMinutes < 0 ? "Minus " : "") +
-            (parts.length ? parts.join(" and ") : "0 minutes");
-    }
-
-    function createTimeRow(hours = 0, minutes = 0) {
         const row = document.createElement("div");
         row.className = "time-row";
 
-        const number = document.createElement("span");
-        number.className = "time-row-number";
+        row.innerHTML = `
+            <span class="time-row-number">${count + 1}</span>
+            <input class="time-hours" type="number" min="0" max="999999" placeholder="Hours" inputmode="numeric">
+            <span>:</span>
+            <input class="time-minutes" type="number" min="0" max="59" placeholder="Minutes" inputmode="numeric">
+            <button type="button" class="remove-time-row" aria-label="Remove time">×</button>
+        `;
 
-        const hoursGroup = document.createElement("div");
-        hoursGroup.className = "time-input-group";
+        elements.timeRows.appendChild(row);
 
-        const hoursLabel = document.createElement("label");
-        hoursLabel.textContent = "Hours";
-
-        const hoursInput = document.createElement("input");
-        hoursInput.type = "number";
-        hoursInput.className = "time-hours";
-        hoursInput.min = "0";
-        hoursInput.step = "1";
-        hoursInput.inputMode = "numeric";
-        hoursInput.value = hours;
-
-        hoursGroup.append(hoursLabel, hoursInput);
-
-        const colon = document.createElement("span");
-        colon.className = "time-colon";
-        colon.textContent = ":";
-
-        const minutesGroup = document.createElement("div");
-        minutesGroup.className = "time-input-group";
-
-        const minutesLabel = document.createElement("label");
-        minutesLabel.textContent = "Minutes";
-
-        const minutesInput = document.createElement("input");
-        minutesInput.type = "number";
-        minutesInput.className = "time-minutes";
-        minutesInput.min = "0";
-        minutesInput.max = "59";
-        minutesInput.step = "1";
-        minutesInput.inputMode = "numeric";
-        minutesInput.value = minutes;
-
-        minutesGroup.append(minutesLabel, minutesInput);
-
-        const remove = document.createElement("button");
-        remove.className = "remove-time-row";
-        remove.type = "button";
-        remove.textContent = "×";
-        remove.setAttribute("aria-label", "Remove time");
-
-        row.append(number, hoursGroup, colon, minutesGroup, remove);
-        return row;
-    }
-
-    function updateTimeRowNumbers() {
-        if (!timeRows) return;
-
-        const rows = timeRows.querySelectorAll(".time-row");
-
-        rows.forEach((row, index) => {
-            const number = row.querySelector(".time-row-number");
-            const remove = row.querySelector(".remove-time-row");
-
-            if (number) number.textContent = index + 1;
-            if (remove) remove.disabled = rows.length <= 1;
+        row.querySelectorAll("input").forEach((input) => {
+            input.addEventListener("input", calculateTime);
         });
-    }
 
-    function getTimeValues() {
-        const rows = timeRows.querySelectorAll(".time-row");
-        if (!rows.length) throw new Error("Add at least one time entry.");
+        row.querySelector(".remove-time-row").addEventListener("click", () => {
+            const rows = elements.timeRows.querySelectorAll(".time-row");
 
-        return Array.from(rows).map((row, index) => {
-            const hoursText = row.querySelector(".time-hours").value.trim();
-            const minutesText = row.querySelector(".time-minutes").value.trim();
-
-            const hours = hoursText === "" ? 0 : Number(hoursText);
-            const minutes = minutesText === "" ? 0 : Number(minutesText);
-
-            if (!Number.isSafeInteger(hours) || hours < 0) {
-                throw new Error("Entry " + (index + 1) + ": Enter valid hours.");
-            }
-
-            if (!Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
-                throw new Error("Entry " + (index + 1) + ": Minutes must be between 0 and 59.");
-            }
-
-            return hours * 60 + minutes;
-        });
-    }
-
-    function updateTimeCalculation() {
-        if (!timeRows || !timeResult) return;
-
-        try {
-            const values = getTimeValues();
-            const operation = timeOperation.value;
-
-            let total = 0;
-
-            if (operation === "subtract") {
-                total = values[0];
-
-                for (let index = 1; index < values.length; index++) {
-                    total -= values[index];
-                }
+            if (rows.length <= 1) {
+                row.querySelectorAll("input").forEach((input) => {
+                    input.value = "";
+                });
             } else {
-                total = values.reduce((sum, value) => sum + value, 0);
+                row.remove();
             }
 
-            if (!Number.isSafeInteger(total)) {
-                throw new Error("The total time is too large.");
-            }
+            renumberTimeRows();
+            calculateTime();
+        });
 
-            const formatted = formatTime(total);
-            const description = getTimeDescription(total);
+        calculateTime();
+    }
 
-            timeResult.textContent = formatted;
-            timeResultDetails.textContent = description;
-            timeError.textContent = "";
+    function renumberTimeRows() {
+        if (!elements.timeRows) return;
 
-            const operator = operation === "subtract" ? " − " : " + ";
+        elements.timeRows
+            .querySelectorAll(".time-row-number")
+            .forEach((number, index) => {
+                number.textContent = index + 1;
+            });
+    }
 
-            lastTimeCalculation = {
-                expression: values.map(formatTime).join(operator),
-                result: formatted
-            };
-        } catch (error) {
-            timeResult.textContent = "--:--";
-            timeResultDetails.textContent = "Please check your entries.";
-            timeError.textContent = error.message;
-            lastTimeCalculation = null;
+    function calculateTime() {
+        if (!elements.timeRows) return;
+
+        showError(elements.timeError, "");
+
+        const rows = [
+            ...elements.timeRows.querySelectorAll(".time-row")
+        ];
+
+        if (!rows.length) {
+            setText(elements.timeResult, "00:00");
+            return;
         }
-    }
 
-    if (addTimeRowButton) {
-        addTimeRowButton.addEventListener("click", () => {
-            buttonFeedback();
+        let totalMinutes = 0;
+        let validRows = 0;
 
-            if (timeRows.querySelectorAll(".time-row").length >= MAX_TIME_ROWS) {
-                timeError.textContent = "Maximum 100 time entries allowed.";
-                return;
-            }
+        for (const row of rows) {
+            const hoursInput = row.querySelector(".time-hours");
+            const minutesInput = row.querySelector(".time-minutes");
 
-            const row = createTimeRow();
-            timeRows.appendChild(row);
-            updateTimeRowNumbers();
-            updateTimeCalculation();
-            row.querySelector(".time-hours").focus();
-        });
-    }
+            const hoursValue = hoursInput ? hoursInput.value.trim() : "";
+            const minutesValue = minutesInput ? minutesInput.value.trim() : "";
 
-    if (timeRows) {
-        timeRows.addEventListener("click", event => {
-            const remove = event.target.closest(".remove-time-row");
-            if (!remove) return;
+            if (hoursValue === "" && minutesValue === "") continue;
 
-            buttonFeedback();
+            const hours = hoursValue === "" ? 0 : Number(hoursValue);
+            const minutes = minutesValue === "" ? 0 : Number(minutesValue);
 
-            if (timeRows.querySelectorAll(".time-row").length <= 1) {
-                timeError.textContent = "At least one time entry is required.";
-                return;
-            }
-
-            remove.closest(".time-row").remove();
-            updateTimeRowNumbers();
-            updateTimeCalculation();
-        });
-
-        timeRows.addEventListener("input", event => {
             if (
-                event.target.classList.contains("time-hours") ||
-                event.target.classList.contains("time-minutes")
+                !Number.isSafeInteger(hours) ||
+                !Number.isInteger(minutes) ||
+                hours < 0 ||
+                minutes < 0 ||
+                minutes > 59
             ) {
-                updateTimeCalculation();
+                showError(
+                    elements.timeError,
+                    "Enter valid hours and minutes (0–59 minutes)."
+                );
+                setText(elements.timeResult, "—");
+                lastTimeResult = "";
+                return;
             }
-        });
-    }
 
-    if (timeOperation) {
-        timeOperation.addEventListener("change", () => {
-            buttonFeedback();
-            updateTimeCalculation();
-        });
-    }
+            totalMinutes += hours * 60 + minutes;
+            validRows++;
+        }
 
-    if (copyTimeResultButton) {
-        copyTimeResultButton.addEventListener("click", async () => {
-            buttonFeedback();
-            updateTimeCalculation();
+        if (!validRows) {
+            setText(elements.timeResult, "00:00");
+            setText(elements.timeResultDetails, "Enter your time values.");
+            lastTimeResult = "";
+            return;
+        }
 
-            if (!lastTimeCalculation) return;
+        const operation = elements.timeOperation
+            ? elements.timeOperation.value
+            : "add";
 
-            try {
-                await copyText(lastTimeCalculation.result);
-                saveHistory(lastTimeCalculation.expression, lastTimeCalculation.result, "Time");
-                showCopyFeedback(copyTimeResultButton);
-            } catch (error) {
-                timeError.textContent = "Unable to copy. Please try again.";
+        if (operation === "subtract") {
+            const values = rows
+                .map((row) => {
+                    const h = Number(row.querySelector(".time-hours")?.value || 0);
+                    const m = Number(row.querySelector(".time-minutes")?.value || 0);
+                    return h * 60 + m;
+                })
+                .filter((value, index) => {
+                    const row = rows[index];
+                    return (
+                        row.querySelector(".time-hours")?.value ||
+                        row.querySelector(".time-minutes")?.value
+                    );
+                });
+
+            if (!values.length) return;
+
+            totalMinutes = values[0];
+
+            for (let i = 1; i < values.length; i++) {
+                totalMinutes -= values[i];
             }
+        }
+
+        const sign = totalMinutes < 0 ? "-" : "";
+        const absolute = Math.abs(totalMinutes);
+
+        const hours = Math.floor(absolute / 60);
+        const minutes = absolute % 60;
+
+        const result = `${sign}${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+
+        setText(elements.timeResult, result);
+        setText(
+            elements.timeResultDetails,
+            `${sign}${formatNumber(absolute / 60, 4)} total hours • ${sign}${formatNumber(absolute, 0)} total minutes`
+        );
+
+        lastTimeResult = result;
+    }
+
+    if (elements.addTimeRow) {
+        elements.addTimeRow.addEventListener("click", createTimeRow);
+    }
+
+    if (elements.timeOperation) {
+        elements.timeOperation.addEventListener("change", calculateTime);
+    }
+
+    if (elements.clearTimeCalculator) {
+        elements.clearTimeCalculator.addEventListener("click", () => {
+            if (!elements.timeRows) return;
+
+            elements.timeRows.innerHTML = "";
+            showError(elements.timeError, "");
+            lastTimeResult = "";
+            createTimeRow();
+            createTimeRow();
+            setText(elements.timeResult, "00:00");
+            setText(elements.timeResultDetails, "");
         });
     }
 
-    if (clearTimeCalculatorButton) {
-        clearTimeCalculatorButton.addEventListener("click", () => {
-            buttonFeedback();
-            timeRows.innerHTML = "";
-            timeRows.appendChild(createTimeRow());
-            timeOperation.value = "add";
-            updateTimeRowNumbers();
-            updateTimeCalculation();
+    if (elements.copyTimeResult) {
+        elements.copyTimeResult.addEventListener("click", () => {
+            if (!lastTimeResult) return;
+
+            copyText(lastTimeResult);
+
+            addHistory(
+                "Time",
+                "Time calculation",
+                lastTimeResult
+            );
         });
     }
-
-    updateTimeRowNumbers();
-    updateTimeCalculation();
 
     // ==========================================
     // DATE CALCULATOR
     // ==========================================
 
-    const dateMode = document.getElementById("dateMode");
-    const dateStart = document.getElementById("dateStart");
-    const dateEnd = document.getElementById("dateEnd");
-    const dateEndGroup = document.getElementById("dateEndGroup");
-    const dateAmountGroup = document.getElementById("dateAmountGroup");
-    const dateDays = document.getElementById("dateDays");
-    const dateMonths = document.getElementById("dateMonths");
-    const dateYears = document.getElementById("dateYears");
-    const dateResult = document.getElementById("dateResult");
-    const dateResultDetails = document.getElementById("dateResultDetails");
-    const dateError = document.getElementById("dateError");
+    function clampDateMonth(date, monthsToAdd) {
+        const originalDay = date.getDate();
+        const target = new Date(
+            date.getFullYear(),
+            date.getMonth() + monthsToAdd,
+            1
+        );
 
-    let lastDateCalculation = null;
+        const lastDay = new Date(
+            target.getFullYear(),
+            target.getMonth() + 1,
+            0
+        ).getDate();
+
+        target.setDate(Math.min(originalDay, lastDay));
+        return target;
+    }
 
     function updateDateMode() {
-        const differenceMode = dateMode.value === "difference";
+        const mode = elements.dateMode ? elements.dateMode.value : "difference";
 
-        dateEndGroup.hidden = !differenceMode;
-        dateAmountGroup.hidden = differenceMode;
+        if (elements.dateEndGroup) {
+            elements.dateEndGroup.style.display =
+                mode === "difference" ? "" : "none";
+        }
+
+        if (elements.dateAmountGroup) {
+            elements.dateAmountGroup.style.display =
+                mode === "difference" ? "none" : "";
+        }
 
         calculateDate();
     }
 
-    function addMonthsClamped(date, months) {
-        const originalDay = date.getDate();
-        const resultDate = new Date(date.getFullYear(), date.getMonth() + months, 1);
-        const lastDay = new Date(
-            resultDate.getFullYear(),
-            resultDate.getMonth() + 1,
-            0
-        ).getDate();
-
-        resultDate.setDate(Math.min(originalDay, lastDay));
-        return resultDate;
-    }
-
     function calculateDate() {
-        if (!dateStart || !dateStart.value) {
-            dateResult.textContent = "Select a date";
-            dateResultDetails.textContent = "Your result will appear here.";
-            dateError.textContent = "";
-            lastDateCalculation = null;
+        if (!elements.dateStart) return;
+
+        showError(elements.dateError, "");
+
+        const start = dateFromInput(elements.dateStart.value);
+
+        if (!start) {
+            setText(elements.dateResult, "—");
+            setText(elements.dateResultDetails, "");
+            lastDateResult = "";
             return;
         }
 
-        const start = parseISODate(dateStart.value);
-        if (!start) return;
+        const mode = elements.dateMode ? elements.dateMode.value : "difference";
 
-        try {
-            let expressionText = "";
-            let answer = "";
-            let details = "";
+        if (mode === "difference") {
+            const end = dateFromInput(elements.dateEnd?.value);
 
-            if (dateMode.value === "difference") {
-                const end = parseISODate(dateEnd.value);
-
-                if (!end) {
-                    dateResult.textContent = "Select end date";
-                    dateResultDetails.textContent = "Choose the second date.";
-                    lastDateCalculation = null;
-                    return;
-                }
-
-                const difference = Math.abs(daysBetween(start, end));
-                const weeks = Math.floor(difference / 7);
-                const remainingDays = difference % 7;
-
-                answer = formatNumber(difference) + " days";
-                details = weeks + " weeks and " + remainingDays + " days";
-
-                expressionText = formatDate(start) + " to " + formatDate(end);
-            } else {
-                const days = Number(dateDays.value || 0);
-                const months = Number(dateMonths.value || 0);
-                const years = Number(dateYears.value || 0);
-
-                if (
-                    !Number.isSafeInteger(days) || days < 0 ||
-                    !Number.isSafeInteger(months) || months < 0 ||
-                    !Number.isSafeInteger(years) || years < 0
-                ) {
-                    throw new Error("Enter valid non-negative whole numbers.");
-                }
-
-                const direction = dateMode.value === "subtract" ? -1 : 1;
-                let calculated = new Date(start);
-
-                calculated = addMonthsClamped(
-                    calculated,
-                    direction * (years * 12 + months)
-                );
-
-                calculated.setDate(calculated.getDate() + direction * days);
-
-                answer = formatDate(calculated);
-                details = "Starting date: " + formatDate(start);
-
-                expressionText = formatDate(start) +
-                    (direction > 0 ? " + " : " − ") +
-                    years + " years, " + months + " months, " + days + " days";
+            if (!end) {
+                setText(elements.dateResult, "—");
+                setText(elements.dateResultDetails, "Select an end date.");
+                lastDateResult = "";
+                return;
             }
 
-            dateResult.textContent = answer;
-            dateResultDetails.textContent = details;
-            dateError.textContent = "";
+            const difference = Math.abs(end - start);
+            const totalDays = Math.round(difference / 86400000);
 
-            lastDateCalculation = {
-                expression: expressionText,
-                result: answer
-            };
-        } catch (error) {
-            dateResult.textContent = "Error";
-            dateResultDetails.textContent = "";
-            dateError.textContent = error.message;
-            lastDateCalculation = null;
+            let years = end.getFullYear() - start.getFullYear();
+            let months = end.getMonth() - start.getMonth();
+            let days = end.getDate() - start.getDate();
+
+            if (days < 0) {
+                months--;
+                const previousMonthDays = new Date(
+                    end.getFullYear(),
+                    end.getMonth(),
+                    0
+                ).getDate();
+
+                days += previousMonthDays;
+            }
+
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            if (end < start) {
+                years = start.getFullYear() - end.getFullYear();
+                months = start.getMonth() - end.getMonth();
+                days = start.getDate() - end.getDate();
+
+                if (days < 0) {
+                    months--;
+                    days += new Date(
+                        start.getFullYear(),
+                        start.getMonth(),
+                        0
+                    ).getDate();
+                }
+
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+            }
+
+            const result = `${years} years, ${months} months, ${days} days`;
+
+            setText(elements.dateResult, `${totalDays.toLocaleString("en-IN")} days`);
+            setText(elements.dateResultDetails, result);
+
+            lastDateResult =
+                `${formatDate(start)} to ${formatDate(end)}: ${totalDays} days (${result})`;
+        } else {
+            const days = Number(elements.dateDays?.value || 0);
+            const months = Number(elements.dateMonths?.value || 0);
+            const years = Number(elements.dateYears?.value || 0);
+
+            if (
+                !Number.isSafeInteger(days) ||
+                !Number.isSafeInteger(months) ||
+                !Number.isSafeInteger(years) ||
+                Math.abs(days) > 1000000 ||
+                Math.abs(months) > 120000 ||
+                Math.abs(years) > 10000
+            ) {
+                showError(elements.dateError, "Enter a valid date amount.");
+                setText(elements.dateResult, "—");
+                lastDateResult = "";
+                return;
+            }
+
+            const direction = mode === "subtract" ? -1 : 1;
+
+            let resultDate = new Date(start);
+            resultDate = clampDateMonth(resultDate, direction * (months + years * 12));
+            resultDate.setDate(resultDate.getDate() + direction * days);
+
+            if (!Number.isFinite(resultDate.getTime())) {
+                showError(elements.dateError, "Date is outside the supported range.");
+                setText(elements.dateResult, "—");
+                lastDateResult = "";
+                return;
+            }
+
+            setText(elements.dateResult, formatDate(resultDate));
+            setText(
+                elements.dateResultDetails,
+                `${mode === "subtract" ? "Subtracted" : "Added"} from ${formatDate(start)}`
+            );
+
+            lastDateResult = formatDate(resultDate);
         }
     }
 
-    [dateMode, dateStart, dateEnd, dateDays, dateMonths, dateYears].forEach(element => {
-        if (!element) return;
+    if (elements.dateMode) {
+        elements.dateMode.addEventListener("change", updateDateMode);
+    }
 
-        element.addEventListener("input", () => {
-            if (element === dateMode) updateDateMode();
-            else calculateDate();
-        });
-
-        element.addEventListener("change", () => {
-            if (element === dateMode) updateDateMode();
-            else calculateDate();
-        });
-    });
-
-    document.getElementById("copyDateResult").addEventListener("click", async event => {
-        if (!lastDateCalculation) return;
-
-        try {
-            await copyText(lastDateCalculation.expression + " = " + lastDateCalculation.result);
-            saveHistory(lastDateCalculation.expression, lastDateCalculation.result, "Date");
-            showCopyFeedback(event.currentTarget);
-        } catch (error) {
-            dateError.textContent = "Unable to copy.";
+    [
+        elements.dateStart,
+        elements.dateEnd,
+        elements.dateDays,
+        elements.dateMonths,
+        elements.dateYears
+    ].forEach((input) => {
+        if (input) {
+            input.addEventListener("input", calculateDate);
+            input.addEventListener("change", calculateDate);
         }
     });
 
-    document.getElementById("clearDateCalculator").addEventListener("click", () => {
-        dateStart.value = "";
-        dateEnd.value = "";
-        dateDays.value = "0";
-        dateMonths.value = "0";
-        dateYears.value = "0";
-        dateMode.value = "difference";
-        updateDateMode();
-    });
+    if (elements.clearDateCalculator) {
+        elements.clearDateCalculator.addEventListener("click", () => {
+            if (elements.dateStart) elements.dateStart.value = todayInputValue();
+            if (elements.dateEnd) elements.dateEnd.value = todayInputValue();
+            if (elements.dateDays) elements.dateDays.value = "0";
+            if (elements.dateMonths) elements.dateMonths.value = "0";
+            if (elements.dateYears) elements.dateYears.value = "0";
+
+            showError(elements.dateError, "");
+            lastDateResult = "";
+            calculateDate();
+        });
+    }
+
+    if (elements.copyDateResult) {
+        elements.copyDateResult.addEventListener("click", () => {
+            if (!lastDateResult) return;
+
+            copyText(lastDateResult);
+            addHistory("Date", "Date calculation", lastDateResult);
+        });
+    }
 
     // ==========================================
     // UNIT CONVERTER
@@ -1104,96 +1462,152 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const unitDefinitions = {
         length: {
-            "Millimeter (mm)": 0.001,
-            "Centimeter (cm)": 0.01,
-            "Meter (m)": 1,
-            "Kilometer (km)": 1000,
-            "Inch (in)": 0.0254,
-            "Foot (ft)": 0.3048,
-            "Yard (yd)": 0.9144,
-            "Mile (mi)": 1609.344
+            meter: 1,
+            kilometer: 1000,
+            centimeter: 0.01,
+            millimeter: 0.001,
+            mile: 1609.344,
+            yard: 0.9144,
+            foot: 0.3048,
+            inch: 0.0254
         },
+
         weight: {
-            "Milligram (mg)": 0.000001,
-            "Gram (g)": 0.001,
-            "Kilogram (kg)": 1,
-            "Metric Ton (t)": 1000,
-            "Ounce (oz)": 0.028349523125,
-            "Pound (lb)": 0.45359237
+            kilogram: 1,
+            gram: 0.001,
+            milligram: 0.000001,
+            metric_ton: 1000,
+            pound: 0.45359237,
+            ounce: 0.028349523125
         },
+
         area: {
-            "Square Meter (m²)": 1,
-            "Square Kilometer (km²)": 1000000,
-            "Square Centimeter (cm²)": 0.0001,
-            "Hectare (ha)": 10000,
-            "Acre": 4046.8564224,
-            "Square Foot (ft²)": 0.09290304
+            square_meter: 1,
+            square_kilometer: 1000000,
+            square_centimeter: 0.0001,
+            hectare: 10000,
+            acre: 4046.8564224,
+            square_foot: 0.09290304,
+            square_yard: 0.83612736
         },
+
         volume: {
-            "Milliliter (ml)": 0.001,
-            "Liter (L)": 1,
-            "Cubic Meter (m³)": 1000,
-            "Teaspoon (US)": 0.00492892159375,
-            "Tablespoon (US)": 0.01478676478125,
-            "Cup (US)": 0.2365882365,
-            "Gallon (US)": 3.785411784
+            liter: 1,
+            milliliter: 0.001,
+            cubic_meter: 1000,
+            gallon_us: 3.785411784,
+            quart_us: 0.946352946,
+            pint_us: 0.473176473,
+            cup_us: 0.2365882365
         },
+
         speed: {
-            "Meter/second (m/s)": 1,
-            "Kilometer/hour (km/h)": 1 / 3.6,
-            "Mile/hour (mph)": 0.44704,
-            "Knot (kn)": 0.514444
+            meter_per_second: 1,
+            kilometer_per_hour: 0.2777777778,
+            mile_per_hour: 0.44704,
+            knot: 0.5144444444
         },
+
         time: {
-            "Millisecond (ms)": 0.001,
-            "Second (s)": 1,
-            "Minute (min)": 60,
-            "Hour (h)": 3600,
-            "Day": 86400,
-            "Week": 604800
+            second: 1,
+            millisecond: 0.001,
+            minute: 60,
+            hour: 3600,
+            day: 86400,
+            week: 604800
         },
+
         data: {
-            "Bit (b)": 0.125,
-            "Byte (B)": 1,
-            "Kilobyte (KB)": 1000,
-            "Megabyte (MB)": 1000000,
-            "Gigabyte (GB)": 1000000000,
-            "Terabyte (TB)": 1000000000000,
-            "Kibibyte (KiB)": 1024,
-            "Mebibyte (MiB)": 1048576,
-            "Gibibyte (GiB)": 1073741824
+            byte: 1,
+            kilobyte: 1024,
+            megabyte: 1048576,
+            gigabyte: 1073741824,
+            terabyte: 1099511627776,
+            bit: 0.125
         }
     };
 
-    const unitCategory = document.getElementById("unitCategory");
-    const unitFrom = document.getElementById("unitFrom");
-    const unitTo = document.getElementById("unitTo");
-    const unitFromValue = document.getElementById("unitFromValue");
-    const unitToValue = document.getElementById("unitToValue");
-    const unitResult = document.getElementById("unitResult");
-    const unitResultDetails = document.getElementById("unitResultDetails");
-    const unitError = document.getElementById("unitError");
+    const unitLabels = {
+        meter: "Meter",
+        kilometer: "Kilometer",
+        centimeter: "Centimeter",
+        millimeter: "Millimeter",
+        mile: "Mile",
+        yard: "Yard",
+        foot: "Foot",
+        inch: "Inch",
+        kilogram: "Kilogram",
+        gram: "Gram",
+        milligram: "Milligram",
+        metric_ton: "Metric Ton",
+        pound: "Pound",
+        ounce: "Ounce",
+        square_meter: "Square Meter",
+        square_kilometer: "Square Kilometer",
+        square_centimeter: "Square Centimeter",
+        hectare: "Hectare",
+        acre: "Acre",
+        square_foot: "Square Foot",
+        square_yard: "Square Yard",
+        liter: "Liter",
+        milliliter: "Milliliter",
+        cubic_meter: "Cubic Meter",
+        gallon_us: "US Gallon",
+        quart_us: "US Quart",
+        pint_us: "US Pint",
+        cup_us: "US Cup",
+        meter_per_second: "Meter/Second",
+        kilometer_per_hour: "Kilometer/Hour",
+        mile_per_hour: "Mile/Hour",
+        knot: "Knot",
+        second: "Second",
+        millisecond: "Millisecond",
+        minute: "Minute",
+        hour: "Hour",
+        day: "Day",
+        week: "Week",
+        byte: "Byte",
+        kilobyte: "Kilobyte",
+        megabyte: "Megabyte",
+        gigabyte: "Gigabyte",
+        terabyte: "Terabyte",
+        bit: "Bit",
+        celsius: "Celsius",
+        fahrenheit: "Fahrenheit",
+        kelvin: "Kelvin"
+    };
 
-    let lastUnitCalculation = null;
+    function populateUnitOptions() {
+        if (!elements.unitCategory) return;
 
-    function fillUnitOptions() {
-        const category = unitCategory.value;
+        const category = elements.unitCategory.value;
         const units = category === "temperature"
-            ? ["Celsius (°C)", "Fahrenheit (°F)", "Kelvin (K)"]
-            : Object.keys(unitDefinitions[category]);
+            ? ["celsius", "fahrenheit", "kelvin"]
+            : Object.keys(unitDefinitions[category] || {});
 
-        unitFrom.innerHTML = "";
-        unitTo.innerHTML = "";
+        [elements.unitFrom, elements.unitTo].forEach((select) => {
+            if (!select) return;
 
-        units.forEach((unit, index) => {
-            const optionA = new Option(unit, unit);
-            const optionB = new Option(unit, unit);
+            const previous = select.value;
+            select.innerHTML = "";
 
-            unitFrom.add(optionA);
-            unitTo.add(optionB);
+            units.forEach((unit) => {
+                const option = document.createElement("option");
+                option.value = unit;
+                option.textContent = unitLabels[unit] || unit;
+                select.appendChild(option);
+            });
+
+            if (units.includes(previous)) {
+                select.value = previous;
+            }
         });
 
-        if (units.length > 1) unitTo.selectedIndex = 1;
+        if (elements.unitFrom && elements.unitTo) {
+            if (elements.unitFrom.value === elements.unitTo.value && units.length > 1) {
+                elements.unitTo.selectedIndex = 1;
+            }
+        }
 
         calculateUnit();
     }
@@ -1201,291 +1615,343 @@ document.addEventListener("DOMContentLoaded", () => {
     function convertTemperature(value, from, to) {
         let celsius;
 
-        if (from.startsWith("Celsius")) celsius = value;
-        else if (from.startsWith("Fahrenheit")) celsius = (value - 32) * 5 / 9;
-        else celsius = value - 273.15;
+        if (from === "celsius") celsius = value;
+        if (from === "fahrenheit") celsius = (value - 32) * 5 / 9;
+        if (from === "kelvin") celsius = value - 273.15;
 
-        if (to.startsWith("Celsius")) return celsius;
-        if (to.startsWith("Fahrenheit")) return celsius * 9 / 5 + 32;
-        return celsius + 273.15;
+        if (to === "celsius") return celsius;
+        if (to === "fahrenheit") return celsius * 9 / 5 + 32;
+        if (to === "kelvin") return celsius + 273.15;
+
+        throw new Error("Invalid temperature unit");
     }
 
     function calculateUnit() {
-        const value = Number(unitFromValue.value);
+        if (!elements.unitFromValue) return;
 
-        if (unitFromValue.value.trim() === "" || !Number.isFinite(value)) {
-            unitResult.textContent = "--";
-            unitToValue.value = "";
-            lastUnitCalculation = null;
+        showError(elements.unitError, "");
+
+        const value = safeNumber(elements.unitFromValue.value);
+
+        if (!Number.isFinite(value)) {
+            setText(elements.unitResult, "—");
+            setText(elements.unitResultDetails, "");
+            if (elements.unitToValue) elements.unitToValue.value = "";
+            lastUnitResult = "";
             return;
         }
 
-        const from = unitFrom.value;
-        const to = unitTo.value;
-
-        let converted;
-
-        if (unitCategory.value === "temperature") {
-            converted = convertTemperature(value, from, to);
-        } else {
-            const definitions = unitDefinitions[unitCategory.value];
-            converted = value * definitions[from] / definitions[to];
-        }
-
-        if (!Number.isFinite(converted)) {
-            unitError.textContent = "Unable to convert this value.";
-            return;
-        }
-
-        converted = cleanNumber(converted);
-
-        const formatted = formatNumber(converted);
-        unitToValue.value = formatted;
-        unitResult.textContent = formatted;
-        unitResultDetails.textContent = formatNumber(value) + " " + from +
-            " = " + formatted + " " + to;
-        unitError.textContent = "";
-
-        lastUnitCalculation = {
-            expression: formatNumber(value) + " " + from + " to " + to,
-            result: formatted + " " + to
-        };
-    }
-
-    unitCategory.addEventListener("change", fillUnitOptions);
-    unitFrom.addEventListener("change", calculateUnit);
-    unitTo.addEventListener("change", calculateUnit);
-    unitFromValue.addEventListener("input", calculateUnit);
-
-    document.getElementById("swapUnits").addEventListener("click", () => {
-        const oldFrom = unitFrom.value;
-        unitFrom.value = unitTo.value;
-        unitTo.value = oldFrom;
-        calculateUnit();
-    });
-
-    document.getElementById("copyUnitResult").addEventListener("click", async event => {
-        if (!lastUnitCalculation) return;
+        const category = elements.unitCategory?.value || "length";
+        const from = elements.unitFrom?.value;
+        const to = elements.unitTo?.value;
 
         try {
-            await copyText(lastUnitCalculation.expression + " = " + lastUnitCalculation.result);
-            saveHistory(lastUnitCalculation.expression, lastUnitCalculation.result, "Unit");
-            showCopyFeedback(event.currentTarget);
+            let result;
+
+            if (category === "temperature") {
+                result = convertTemperature(value, from, to);
+            } else {
+                const units = unitDefinitions[category];
+
+                if (!units || !units[from] || !units[to]) {
+                    throw new Error("Select valid units");
+                }
+
+                result = value * units[from] / units[to];
+            }
+
+            if (!Number.isFinite(result)) {
+                throw new Error("Invalid conversion");
+            }
+
+            const formatted = plainNumber(result, 10);
+
+            if (elements.unitToValue) {
+                elements.unitToValue.value = formatted;
+            }
+
+            setText(elements.unitResult, formatNumber(result));
+            setText(
+                elements.unitResultDetails,
+                `${formatNumber(value)} ${unitLabels[from]} = ${formatNumber(result)} ${unitLabels[to]}`
+            );
+
+            lastUnitResult =
+                `${value} ${unitLabels[from]} = ${formatted} ${unitLabels[to]}`;
         } catch (error) {
-            unitError.textContent = "Unable to copy.";
+            showError(elements.unitError, error.message);
+            setText(elements.unitResult, "—");
+            setText(elements.unitResultDetails, "");
+            if (elements.unitToValue) elements.unitToValue.value = "";
+            lastUnitResult = "";
         }
+    }
+
+    if (elements.unitCategory) {
+        elements.unitCategory.addEventListener("change", populateUnitOptions);
+    }
+
+    [
+        elements.unitFrom,
+        elements.unitTo,
+        elements.unitFromValue
+    ].forEach((input) => {
+        if (!input) return;
+
+        input.addEventListener("input", calculateUnit);
+        input.addEventListener("change", calculateUnit);
     });
 
-    document.getElementById("clearUnitConverter").addEventListener("click", () => {
-        unitFromValue.value = "0";
-        calculateUnit();
-    });
+    if (elements.swapUnits) {
+        elements.swapUnits.addEventListener("click", () => {
+            if (!elements.unitFrom || !elements.unitTo) return;
 
-    fillUnitOptions();
+            const from = elements.unitFrom.value;
+            elements.unitFrom.value = elements.unitTo.value;
+            elements.unitTo.value = from;
+
+            calculateUnit();
+            feedback();
+        });
+    }
+
+    if (elements.copyUnitResult) {
+        elements.copyUnitResult.addEventListener("click", () => {
+            if (!lastUnitResult) return;
+
+            copyText(lastUnitResult);
+            addHistory("Converter", "Unit conversion", lastUnitResult);
+        });
+    }
+
+    if (elements.clearUnitConverter) {
+        elements.clearUnitConverter.addEventListener("click", () => {
+            if (elements.unitFromValue) elements.unitFromValue.value = "";
+            if (elements.unitToValue) elements.unitToValue.value = "";
+
+            showError(elements.unitError, "");
+            setText(elements.unitResult, "—");
+            setText(elements.unitResultDetails, "");
+            lastUnitResult = "";
+        });
+    }
 
     // ==========================================
     // PERCENTAGE CALCULATOR
     // ==========================================
 
-    const percentageMode = document.getElementById("percentageMode");
-    const percentageValueOne = document.getElementById("percentageValueOne");
-    const percentageValueTwo = document.getElementById("percentageValueTwo");
-    const percentageValueThree = document.getElementById("percentageValueThree");
-    const percentageLabelOne = document.getElementById("percentageLabelOne");
-    const percentageLabelTwo = document.getElementById("percentageLabelTwo");
-    const percentageThirdGroup = document.getElementById("percentageThirdGroup");
-    const percentageResult = document.getElementById("percentageResult");
-    const percentageDetails = document.getElementById("percentageDetails");
-    const percentageError = document.getElementById("percentageError");
-
-    let lastPercentageCalculation = null;
-
     function updatePercentageLabels() {
-        const mode = percentageMode.value;
+        if (!elements.percentageMode) return;
 
-        percentageThirdGroup.hidden = mode !== "change" && mode !== "difference";
+        const mode = elements.percentageMode.value;
 
-        if (mode === "of") {
-            percentageLabelOne.textContent = "Percentage (%)";
-            percentageLabelTwo.textContent = "Number";
-        } else if (mode === "is") {
-            percentageLabelOne.textContent = "Value";
-            percentageLabelTwo.textContent = "Total";
-        } else {
-            percentageLabelOne.textContent = "Original Value";
-            percentageLabelTwo.textContent = "New Value";
-            document.querySelector("#percentageThirdGroup label").textContent =
-                mode === "change" ? "Optional reference value" : " ";
+        const labels = {
+            of: ["Percentage (%)", "Total Value"],
+            is: ["Part Value", "Total Value"],
+            change: ["Original Value", "New Value"],
+            difference: ["First Value", "Second Value"]
+        };
+
+        const selected = labels[mode] || labels.of;
+
+        setText(elements.percentageLabelOne, selected[0]);
+        setText(elements.percentageLabelTwo, selected[1]);
+
+        if (elements.percentageThirdGroup) {
+            elements.percentageThirdGroup.style.display = "none";
+        }
+
+        if (elements.percentageValueThree) {
+            elements.percentageValueThree.value = "";
         }
 
         calculatePercentage();
     }
 
     function calculatePercentage() {
-        const mode = percentageMode.value;
-        const a = Number(percentageValueOne.value);
-        const b = Number(percentageValueTwo.value);
-        const c = Number(percentageValueThree.value);
-
-        if (percentageValueOne.value === "" || percentageValueTwo.value === "") {
-            percentageResult.textContent = "0";
-            percentageDetails.textContent = "Enter values to calculate.";
-            lastPercentageCalculation = null;
-            percentageError.textContent = "";
+        if (!elements.percentageValueOne || !elements.percentageValueTwo) {
             return;
         }
 
-        if (!Number.isFinite(a) || !Number.isFinite(b)) {
-            percentageError.textContent = "Enter valid numbers.";
+        showError(elements.percentageError, "");
+
+        const first = safeNumber(elements.percentageValueOne.value);
+        const second = safeNumber(elements.percentageValueTwo.value);
+        const mode = elements.percentageMode?.value || "of";
+
+        if (!Number.isFinite(first) || !Number.isFinite(second)) {
+            setText(elements.percentageResult, "—");
+            setText(elements.percentageDetails, "");
+            lastPercentageResult = "";
             return;
         }
 
-        let answer;
-        let expressionText;
+        let result;
         let details;
 
-        if (mode === "of") {
-            answer = a / 100 * b;
-            expressionText = a + "% of " + b;
-            details = a + "% × " + b;
-        } else if (mode === "is") {
-            if (b === 0) {
-                percentageError.textContent = "Total cannot be zero.";
-                return;
-            }
+        switch (mode) {
+            case "of":
+                result = first / 100 * second;
+                details = `${formatNumber(first)}% of ${formatNumber(second)}`;
+                break;
 
-            answer = a / b * 100;
-            expressionText = a + " is what percentage of " + b;
-            details = formatNumber(a) + " is " + formatNumber(answer) + "% of " + formatNumber(b);
-        } else {
-            if (percentageValueThree.value === "") {
-                percentageError.textContent = "Enter the new value.";
-                return;
-            }
-
-            if (!Number.isFinite(c)) {
-                percentageError.textContent = "Enter a valid new value.";
-                return;
-            }
-
-            if (mode === "change") {
-                if (a === 0) {
-                    percentageError.textContent = "Original value cannot be zero.";
+            case "is":
+                if (second === 0) {
+                    showError(elements.percentageError, "Total value cannot be zero.");
                     return;
                 }
 
-                answer = (c - a) / Math.abs(a) * 100;
-                expressionText = "Percentage change from " + a + " to " + c;
-                details = answer >= 0
-                    ? "Increase of " + formatNumber(Math.abs(answer)) + "%"
-                    : "Decrease of " + formatNumber(Math.abs(answer)) + "%";
-            } else {
-                const average = (Math.abs(a) + Math.abs(c)) / 2;
+                result = first / second * 100;
+                details = `${formatNumber(first)} is ${formatNumber(result)}% of ${formatNumber(second)}`;
+                break;
+
+            case "change":
+                if (first === 0) {
+                    showError(elements.percentageError, "Original value cannot be zero.");
+                    return;
+                }
+
+                result = (second - first) / Math.abs(first) * 100;
+
+                details = result >= 0
+                    ? `${formatNumber(result)}% increase`
+                    : `${formatNumber(Math.abs(result))}% decrease`;
+
+                break;
+
+            case "difference":
+                const average = (Math.abs(first) + Math.abs(second)) / 2;
 
                 if (average === 0) {
-                    percentageError.textContent = "Both values cannot be zero.";
-                    return;
+                    result = 0;
+                } else {
+                    result = Math.abs(first - second) / average * 100;
                 }
 
-                answer = Math.abs(a - c) / average * 100;
-                expressionText = "Percentage difference between " + a + " and " + c;
-                details = "Difference: " + formatNumber(Math.abs(a - c));
-            }
+                details = `Percentage difference between ${formatNumber(first)} and ${formatNumber(second)}`;
+                break;
+
+            default:
+                return;
         }
 
-        answer = cleanNumber(answer);
-        percentageResult.textContent = formatNumber(answer) +
-            (mode === "is" || mode === "change" || mode === "difference" ? "%" : "");
-        percentageDetails.textContent = details;
-        percentageError.textContent = "";
+        if (!Number.isFinite(result)) {
+            showError(elements.percentageError, "Unable to calculate this result.");
+            return;
+        }
 
-        lastPercentageCalculation = {
-            expression: expressionText,
-            result: percentageResult.textContent
-        };
+        setText(elements.percentageResult, `${formatNumber(result)}%`);
+        setText(elements.percentageDetails, details);
+
+        lastPercentageResult =
+            `${details}: ${plainNumber(result)}%`;
     }
 
-    [percentageMode, percentageValueOne, percentageValueTwo, percentageValueThree].forEach(element => {
-        element.addEventListener("input", () => {
-            if (element === percentageMode) updatePercentageLabels();
-            else calculatePercentage();
+    if (elements.percentageMode) {
+        elements.percentageMode.addEventListener("change", updatePercentageLabels);
+    }
+
+    [
+        elements.percentageValueOne,
+        elements.percentageValueTwo
+    ].forEach((input) => {
+        if (input) input.addEventListener("input", calculatePercentage);
+    });
+
+    if (elements.clearPercentageCalculator) {
+        elements.clearPercentageCalculator.addEventListener("click", () => {
+            if (elements.percentageValueOne) elements.percentageValueOne.value = "";
+            if (elements.percentageValueTwo) elements.percentageValueTwo.value = "";
+            if (elements.percentageValueThree) elements.percentageValueThree.value = "";
+
+            showError(elements.percentageError, "");
+            setText(elements.percentageResult, "—");
+            setText(elements.percentageDetails, "");
+            lastPercentageResult = "";
         });
+    }
 
-        element.addEventListener("change", () => {
-            if (element === percentageMode) updatePercentageLabels();
-            else calculatePercentage();
+    if (elements.copyPercentageResult) {
+        elements.copyPercentageResult.addEventListener("click", () => {
+            if (!lastPercentageResult) return;
+
+            copyText(lastPercentageResult);
+            addHistory(
+                "Percentage",
+                "Percentage calculation",
+                lastPercentageResult
+            );
         });
-    });
-
-    document.getElementById("copyPercentageResult").addEventListener("click", async event => {
-        if (!lastPercentageCalculation) return;
-
-        try {
-            await copyText(lastPercentageCalculation.expression + " = " + lastPercentageCalculation.result);
-            saveHistory(lastPercentageCalculation.expression, lastPercentageCalculation.result, "Percentage");
-            showCopyFeedback(event.currentTarget);
-        } catch (error) {
-            percentageError.textContent = "Unable to copy.";
-        }
-    });
-
-    document.getElementById("clearPercentageCalculator").addEventListener("click", () => {
-        percentageValueOne.value = "";
-        percentageValueTwo.value = "";
-        percentageValueThree.value = "";
-        calculatePercentage();
-    });
-
-    updatePercentageLabels();
+    }
 
     // ==========================================
     // AGE CALCULATOR
     // ==========================================
 
-    const birthDate = document.getElementById("birthDate");
-    const ageAsOf = document.getElementById("ageAsOf");
-    const ageResult = document.getElementById("ageResult");
-    const ageDetails = document.getElementById("ageDetails");
-    const ageTotalDays = document.getElementById("ageTotalDays");
-    const ageNextBirthday = document.getElementById("ageNextBirthday");
-    const ageError = document.getElementById("ageError");
+    function nextBirthdayFor(birth, reference) {
+        let year = reference.getFullYear();
 
-    let lastAgeCalculation = null;
+        function birthdayIn(targetYear) {
+            const month = birth.getMonth();
+            const day = birth.getDate();
 
-    ageAsOf.value = getTodayISO();
-    birthDate.max = getTodayISO();
+            // February 29 birthdays use February 28 in non-leap years.
+            if (
+                month === 1 &&
+                day === 29 &&
+                new Date(targetYear, 1, 29).getMonth() !== 1
+            ) {
+                return new Date(targetYear, 1, 28);
+            }
+
+            return new Date(targetYear, month, day);
+        }
+
+        let next = birthdayIn(year);
+
+        if (next < reference) {
+            year++;
+            next = birthdayIn(year);
+        }
+
+        next.setHours(0, 0, 0, 0);
+        return next;
+    }
 
     function calculateAge() {
-        const birth = parseISODate(birthDate.value);
-        const asOf = parseISODate(ageAsOf.value);
+        if (!elements.birthDate || !elements.ageAsOf) return;
 
-        if (!birth || !asOf) {
-            ageResult.textContent = "--";
-            ageDetails.textContent = "Select your date of birth.";
-            ageTotalDays.textContent = "--";
-            ageNextBirthday.textContent = "--";
-            lastAgeCalculation = null;
+        showError(elements.ageError, "");
+
+        const birth = dateFromInput(elements.birthDate.value);
+        const reference = dateFromInput(elements.ageAsOf.value);
+
+        if (!birth || !reference) {
+            setText(elements.ageResult, "—");
+            setText(elements.ageDetails, "");
+            setText(elements.ageTotalDays, "");
+            setText(elements.ageNextBirthday, "");
+            lastAgeResult = "";
             return;
         }
 
-        if (birth > asOf) {
-            ageError.textContent = "Date of birth cannot be after the calculation date.";
-            ageResult.textContent = "Invalid date";
-            lastAgeCalculation = null;
+        if (birth > reference) {
+            showError(elements.ageError, "Birth date cannot be after the selected date.");
+            setText(elements.ageResult, "—");
+            lastAgeResult = "";
             return;
         }
 
-        ageError.textContent = "";
-
-        let years = asOf.getFullYear() - birth.getFullYear();
-        let months = asOf.getMonth() - birth.getMonth();
-        let days = asOf.getDate() - birth.getDate();
+        let years = reference.getFullYear() - birth.getFullYear();
+        let months = reference.getMonth() - birth.getMonth();
+        let days = reference.getDate() - birth.getDate();
 
         if (days < 0) {
             months--;
+
             const previousMonthDays = new Date(
-                asOf.getFullYear(),
-                asOf.getMonth(),
+                reference.getFullYear(),
+                reference.getMonth(),
                 0
             ).getDate();
 
@@ -1497,214 +1963,184 @@ document.addEventListener("DOMContentLoaded", () => {
             months += 12;
         }
 
-        const totalDays = daysBetween(birth, asOf);
-
-        let nextBirthday = new Date(
-            asOf.getFullYear(),
-            birth.getMonth(),
-            birth.getDate()
+        const totalDays = Math.round(
+            (reference - birth) / 86400000
         );
 
-        if (nextBirthday < asOf) {
-            nextBirthday = new Date(
-                asOf.getFullYear() + 1,
-                birth.getMonth(),
-                birth.getDate()
-            );
-        }
+        const nextBirthday = nextBirthdayFor(birth, reference);
+        const daysUntilBirthday = Math.round(
+            (nextBirthday - reference) / 86400000
+        );
 
-        const daysUntilBirthday = daysBetween(asOf, nextBirthday);
+        const result = `${years} Years, ${months} Months, ${days} Days`;
 
-        ageResult.textContent = years + " years";
-        ageDetails.textContent = months + " months and " + days + " days";
-        ageTotalDays.textContent = formatNumber(totalDays);
-        ageNextBirthday.textContent = formatNumber(daysUntilBirthday);
+        setText(elements.ageResult, `${years} Years`);
+        setText(elements.ageDetails, result);
+        setText(
+            elements.ageTotalDays,
+            `${totalDays.toLocaleString("en-IN")} days lived`
+        );
+        setText(
+            elements.ageNextBirthday,
+            daysUntilBirthday === 0
+                ? "Today is your birthday!"
+                : `${daysUntilBirthday} days until next birthday`
+        );
 
-        lastAgeCalculation = {
-            expression: "Age from " + formatDate(birth) + " to " + formatDate(asOf),
-            result: years + " years, " + months + " months, " + days + " days"
-        };
+        lastAgeResult =
+            `Age: ${result}. Total days: ${totalDays}. Next birthday: ${formatDate(nextBirthday)}.`;
     }
 
-    birthDate.addEventListener("change", calculateAge);
-    ageAsOf.addEventListener("change", calculateAge);
+    if (elements.birthDate) {
+        elements.birthDate.addEventListener("change", calculateAge);
+    }
 
-    document.getElementById("copyAgeResult").addEventListener("click", async event => {
-        if (!lastAgeCalculation) return;
+    if (elements.ageAsOf) {
+        elements.ageAsOf.addEventListener("change", calculateAge);
+    }
 
-        try {
-            await copyText(lastAgeCalculation.expression + " = " + lastAgeCalculation.result);
-            saveHistory(lastAgeCalculation.expression, lastAgeCalculation.result, "Age");
-            showCopyFeedback(event.currentTarget);
-        } catch (error) {
-            ageError.textContent = "Unable to copy.";
+    if (elements.clearAgeCalculator) {
+        elements.clearAgeCalculator.addEventListener("click", () => {
+            if (elements.birthDate) elements.birthDate.value = "";
+            if (elements.ageAsOf) elements.ageAsOf.value = todayInputValue();
+
+            showError(elements.ageError, "");
+            setText(elements.ageResult, "—");
+            setText(elements.ageDetails, "");
+            setText(elements.ageTotalDays, "");
+            setText(elements.ageNextBirthday, "");
+            lastAgeResult = "";
+        });
+    }
+
+    if (elements.copyAgeResult) {
+        elements.copyAgeResult.addEventListener("click", () => {
+            if (!lastAgeResult) return;
+
+            copyText(lastAgeResult);
+            addHistory("Age", "Age calculation", lastAgeResult);
+        });
+    }
+
+    // ==========================================
+    // HISTORY
+    // ==========================================
+
+    function renderHistory() {
+        if (!elements.historyList) return;
+
+        const filter = elements.historyFilter
+            ? elements.historyFilter.value
+            : "all";
+
+        const filtered = history.filter((item) => {
+            return filter === "all" || item.type === filter;
+        });
+
+        elements.historyList.innerHTML = "";
+
+        if (elements.historyCount) {
+            elements.historyCount.textContent = history.length;
         }
-    });
 
-    document.getElementById("clearAgeCalculator").addEventListener("click", () => {
-        birthDate.value = "";
-        ageAsOf.value = getTodayISO();
-        calculateAge();
-    });
+        if (elements.historyEmpty) {
+            elements.historyEmpty.style.display =
+                filtered.length ? "none" : "";
+        }
 
-    calculateAge();
+        filtered.forEach((item) => {
+            const card = document.createElement("div");
+            card.className = "history-item";
+
+            const content = document.createElement("div");
+            content.className = "history-content";
+
+            const type = document.createElement("div");
+            type.className = "history-type";
+            type.textContent = item.type || "Calculation";
+
+            const expression = document.createElement("div");
+            expression.className = "history-expression";
+            expression.textContent = item.expression || "";
+
+            const result = document.createElement("div");
+            result.className = "history-result";
+            result.textContent = item.result || "";
+
+            const date = document.createElement("div");
+            date.className = "history-date";
+
+            const parsedDate = new Date(item.date);
+            date.textContent = Number.isNaN(parsedDate.getTime())
+                ? ""
+                : parsedDate.toLocaleString("en-IN");
+
+            content.append(type, expression, result, date);
+
+            const actions = document.createElement("div");
+            actions.className = "history-actions";
+
+            const copyButton = document.createElement("button");
+            copyButton.type = "button";
+            copyButton.textContent = "Copy";
+            copyButton.addEventListener("click", () => {
+                copyText(item.result);
+            });
+
+            const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
+            deleteButton.textContent = "Delete";
+            deleteButton.addEventListener("click", () => {
+                history = history.filter((entry) => entry.id !== item.id);
+                saveHistory();
+            });
+
+            actions.append(copyButton, deleteButton);
+            card.append(content, actions);
+            elements.historyList.appendChild(card);
+        });
+    }
+
+    if (elements.historyFilter) {
+        elements.historyFilter.addEventListener("change", renderHistory);
+    }
+
+    if (elements.clearHistory) {
+        elements.clearHistory.addEventListener("click", () => {
+            if (!history.length) return;
+
+            if (confirm("Clear all calculation history?")) {
+                history = [];
+                saveHistory();
+            }
+        });
+    }
 
     // ==========================================
     // SETTINGS
     // ==========================================
 
-    const soundToggle = document.getElementById("soundToggle");
-    const vibrationToggle = document.getElementById("vibrationToggle");
+    function updateSettingsUI() {
+        if (elements.soundToggle) {
+            elements.soundToggle.checked = soundEnabled;
+        }
 
-    soundToggle.checked = soundEnabled;
-    vibrationToggle.checked = vibrationEnabled;
-
-    soundToggle.addEventListener("change", () => {
-        soundEnabled = soundToggle.checked;
-        writeStorage(SOUND_KEY, String(soundEnabled));
-    });
-
-    vibrationToggle.addEventListener("change", () => {
-        vibrationEnabled = vibrationToggle.checked;
-        writeStorage(VIBRATION_KEY, String(vibrationEnabled));
-    });
-
-    // ==========================================
-    // THEME
-    // ==========================================
-
-    function applyTheme(theme) {
-        document.body.classList.toggle("light", theme === "light");
-        document.body.classList.toggle("dark", theme !== "light");
-
-        if (themeButton) {
-            themeButton.textContent = theme === "dark" ? "☀" : "◐";
+        if (elements.vibrationToggle) {
+            elements.vibrationToggle.checked = vibrationEnabled;
         }
     }
 
-    function toggleTheme() {
-        const current = readStorage(THEME_KEY, "dark");
-        const next = current === "dark" ? "light" : "dark";
-
-        writeStorage(THEME_KEY, next);
-        applyTheme(next);
+    if (elements.soundToggle) {
+        elements.soundToggle.addEventListener("change", () => {
+            soundEnabled = elements.soundToggle.checked;
+            saveStorage(SOUND_KEY, soundEnabled);
+        });
     }
 
-    applyTheme(readStorage(THEME_KEY, "dark"));
-
-    themeButton.addEventListener("click", toggleTheme);
-
-    document.getElementById("settingsThemeButton").addEventListener("click", toggleTheme);
-
-    document.getElementById("settingsAngleButton").addEventListener("click", () => {
-        angleMode = angleMode === "DEG" ? "RAD" : "DEG";
-        writeStorage(ANGLE_KEY, angleMode);
-        updateAngleMode();
-    });
-
-    updateAngleMode();
-
-    // ==========================================
-    // SETTINGS API
-    // ==========================================
-
-    window.MATHIX_SETTINGS = {
-        getSound: () => soundEnabled,
-        setSound: enabled => {
-            soundEnabled = Boolean(enabled);
-            soundToggle.checked = soundEnabled;
-            writeStorage(SOUND_KEY, String(soundEnabled));
-        },
-        getVibration: () => vibrationEnabled,
-        setVibration: enabled => {
-            vibrationEnabled = Boolean(enabled);
-            vibrationToggle.checked = vibrationEnabled;
-            writeStorage(VIBRATION_KEY, String(vibrationEnabled));
-        },
-        getHistory: getHistory,
-        clearHistory: () => {
-            writeStorage(HISTORY_KEY, "[]");
-            renderHistory();
-        },
-        getAngleMode: () => angleMode,
-        setAngleMode: mode => {
-            if (mode !== "DEG" && mode !== "RAD") return;
-            angleMode = mode;
-            writeStorage(ANGLE_KEY, angleMode);
-            updateAngleMode();
-        }
-    };
-
-    // ==========================================
-    // NAVIGATION
-    // ==========================================
-
-    const pageMap = {
-        home: calculatorPage,
-        basic: calculatorPage,
-        scientific: scientificPage,
-        time: timePage,
-        date: datePage,
-        converter: converterPage,
-        percentage: percentagePage,
-        age: agePage,
-        history: historyPage,
-        settings: settingsPage
-    };
-
-    const navItems = document.querySelectorAll(".nav-item");
-
-    navItems.forEach(item => {
-        item.addEventListener("click", () => {
-            const page = item.dataset.page;
-
-            navItems.forEach(nav => nav.classList.remove("active"));
-            item.classList.add("active");
-
-            Object.entries(pageMap).forEach(([key, element]) => {
-                if (element) {
-                    element.hidden = key !== page &&
-                        !(page === "home" && key === "basic");
-                }
-            });
-
-            if (page === "home") {
-                calculatorPage.hidden = false;
-            }
-
-            if (pageTitle) {
-                pageTitle.textContent = item.textContent.trim();
-            }
-
-            scientificMode = page === "scientific";
-
-            if (sidebar) sidebar.classList.remove("open");
-
-            if (page === "history") renderHistory();
-
-            updateDisplay();
-            updateTimeCalculation();
-        });
-    });
-
-    // ==========================================
-    // MOBILE MENU
-    // ==========================================
-
-    if (menuButton && sidebar) {
-        menuButton.addEventListener("click", () => {
-            sidebar.classList.toggle("open");
-        });
-
-        document.addEventListener("click", event => {
-            if (
-                window.innerWidth <= 768 &&
-                sidebar.classList.contains("open") &&
-                !sidebar.contains(event.target) &&
-                !menuButton.contains(event.target)
-            ) {
-                sidebar.classList.remove("open");
-            }
+    if (elements.vibrationToggle) {
+        elements.vibrationToggle.addEventListener("change", () => {
+            vibrationEnabled = elements.vibrationToggle.checked;
+            saveStorage(VIBRATION_KEY, vibrationEnabled);
         });
     }
 
@@ -1712,42 +2148,123 @@ document.addEventListener("DOMContentLoaded", () => {
     // KEYBOARD SUPPORT
     // ==========================================
 
-    document.addEventListener("keydown", event => {
-        const target = event.target;
+    document.addEventListener("keydown", (event) => {
+        const active = document.activeElement;
 
-        if (
-            target &&
+        const isTyping =
+            active &&
             (
-                target.tagName === "INPUT" ||
-                target.tagName === "TEXTAREA" ||
-                target.tagName === "SELECT" ||
-                target.isContentEditable
-            )
-        ) return;
+                active.tagName === "INPUT" ||
+                active.tagName === "TEXTAREA" ||
+                active.tagName === "SELECT" ||
+                active.isContentEditable
+            );
 
-        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        if (isTyping) return;
 
-        if (/^[0-9.]$/.test(event.key)) {
-            addValue(event.key);
-        } else if (["+", "-", "*", "/", "%", "(", ")", "^"].includes(event.key)) {
-            addValue(event.key);
-        } else if (event.key === "Enter" || event.key === "=") {
+        const basicPage = $("basicPage");
+        const scientificPage = $("scientificPage");
+
+        const basicActive = basicPage?.classList.contains("active");
+        const scientificActive = scientificPage?.classList.contains("active");
+
+        if (!basicActive && !scientificActive) return;
+
+        if (event.key === "Escape") {
+            if (basicActive) basicInput("AC");
+            if (scientificActive) scientificInput("AC");
+            return;
+        }
+
+        if (event.key === "Backspace") {
             event.preventDefault();
-            calculate();
-        } else if (event.key === "Backspace") {
-            deleteLast();
-        } else if (event.key === "Escape") {
-            clearCalculator();
+
+            if (basicActive) basicInput("DEL");
+            if (scientificActive) scientificInput("DEL");
+
+            return;
+        }
+
+        if (event.key === "Enter" || event.key === "=") {
+            event.preventDefault();
+
+            if (basicActive) basicInput("=");
+            if (scientificActive) scientificInput("=");
+
+            return;
+        }
+
+        if (/^[0-9.+\-*/()%]$/.test(event.key)) {
+            if (basicActive) basicInput(event.key);
+            if (scientificActive) scientificInput(event.key);
         }
     });
+
+    // ==========================================
+    // DATE DISPLAY
+    // ==========================================
+
+    if (elements.currentDate) {
+        elements.currentDate.textContent =
+            new Date().toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+    }
 
     // ==========================================
     // INITIALIZE
     // ==========================================
 
-    updateDisplay();
+    updateBasicDisplay();
+    updateScientificDisplay();
+    updateAngleMode();
+    updateSettingsUI();
     renderHistory();
 
-    console.log("MATHIX Calculator initialized successfully.");
+    if (elements.timeRows && !elements.timeRows.querySelector(".time-row")) {
+        createTimeRow();
+        createTimeRow();
+    } else {
+        calculateTime();
+    }
 
+    if (elements.dateStart && !elements.dateStart.value) {
+        elements.dateStart.value = todayInputValue();
+    }
+
+    if (elements.dateEnd && !elements.dateEnd.value) {
+        elements.dateEnd.value = todayInputValue();
+    }
+
+    if (elements.ageAsOf && !elements.ageAsOf.value) {
+        elements.ageAsOf.value = todayInputValue();
+    }
+
+    updateDateMode();
+    populateUnitOptions();
+    updatePercentageLabels();
+
+    // External settings access
+    window.MATHIX_SETTINGS = {
+        getHistory: () => [...history],
+        clearHistory: () => {
+            history = [];
+            saveHistory();
+        },
+        getTheme: () => readStorage(THEME_KEY, "dark"),
+        setTheme: applyTheme,
+        getAngleMode: () => angleMode,
+        setAngleMode: (mode) => {
+            if (mode === "DEG" || mode === "RAD") {
+                angleMode = mode;
+                saveStorage(ANGLE_KEY, mode);
+                updateAngleMode();
+            }
+        }
+    };
+
+    console.log("MATHIX Calculator Initialized Successfully");
 });
