@@ -8,8 +8,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const expressionDisplay = document.getElementById("expression");
     const resultDisplay = document.getElementById("result");
-    const buttons = document.getElementById("calculatorButtons");
 
+    const scientificExpression = document.getElementById("scientificExpression");
+    const scientificResult = document.getElementById("scientificResult");
+
+    const buttons = document.getElementById("calculatorButtons");
+    const scientificButtons = document.getElementById("scientificButtons");
+
+    const calculatorPage = document.getElementById("calculatorPage");
+    const scientificPage = document.getElementById("scientificPage");
+
+    const angleButton = document.getElementById("angleButton");
     const pageTitle = document.getElementById("pageTitle");
     const currentDate = document.getElementById("currentDate");
 
@@ -18,11 +27,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const THEME_KEY = "mathix_theme";
     const SOUND_KEY = "mathix_sound";
     const VIBRATION_KEY = "mathix_vibration";
+    const ANGLE_KEY = "mathix_angle_mode";
 
     // STATE
     let expression = "";
     let result = "0";
     let justCalculated = false;
+    let scientificMode = false;
+
+    let angleMode =
+        localStorage.getItem(ANGLE_KEY) || "DEG";
 
     let soundEnabled =
         localStorage.getItem(SOUND_KEY) !== "false";
@@ -43,7 +57,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
-    // INDIAN NUMBER FORMAT
+    // NUMBER FORMAT
     function formatNumber(number) {
 
         if (!Number.isFinite(number)) {
@@ -55,16 +69,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // SAFE CALCULATOR PARSER
+    // SAFE SCIENTIFIC EXPRESSION PARSER
     function calculateExpression(input) {
 
-        const tokens = input.match(
-            /(?:\d+\.?\d*|\.\d+)|[()+\-*/%]/g
+        const cleanInput = input.replace(/\s/g, "");
+
+        const tokens = cleanInput.match(
+            /[A-Za-z]+|(?:\d+\.?\d*|\.\d+)|[()+\-*/%^]/g
         );
 
         if (
             !tokens ||
-            tokens.join("") !== input.replace(/\s/g, "")
+            tokens.join("") !== cleanInput
         ) {
             throw new Error("Invalid expression");
         }
@@ -72,8 +88,12 @@ document.addEventListener("DOMContentLoaded", () => {
         let position = 0;
 
         function parseExpression() {
+            return parseAdditive();
+        }
 
-            let value = parseTerm();
+        function parseAdditive() {
+
+            let value = parseMultiplicative();
 
             while (
                 tokens[position] === "+" ||
@@ -81,7 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ) {
 
                 const operator = tokens[position++];
-                const right = parseTerm();
+                const right = parseMultiplicative();
 
                 value = operator === "+"
                     ? value + right
@@ -91,9 +111,9 @@ document.addEventListener("DOMContentLoaded", () => {
             return value;
         }
 
-        function parseTerm() {
+        function parseMultiplicative() {
 
-            let value = parseFactor();
+            let value = parseUnary();
 
             while (
                 tokens[position] === "*" ||
@@ -101,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ) {
 
                 const operator = tokens[position++];
-                const right = parseFactor();
+                const right = parseUnary();
 
                 if (operator === "/") {
 
@@ -120,21 +140,43 @@ document.addEventListener("DOMContentLoaded", () => {
             return value;
         }
 
-        function parseFactor() {
-
-            let value;
+        function parseUnary() {
 
             if (tokens[position] === "+") {
                 position++;
-                return parseFactor();
+                return parseUnary();
             }
 
             if (tokens[position] === "-") {
                 position++;
-                return -parseFactor();
+                return -parseUnary();
             }
 
-            if (tokens[position] === "(") {
+            return parsePower();
+        }
+
+        function parsePower() {
+
+            let value = parsePrimary();
+
+            if (tokens[position] === "^") {
+
+                position++;
+
+                const exponent = parseUnary();
+
+                value = Math.pow(value, exponent);
+            }
+
+            return value;
+        }
+
+        function parsePrimary() {
+
+            let value;
+            const token = tokens[position];
+
+            if (token === "(") {
 
                 position++;
 
@@ -146,20 +188,53 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 position++;
 
-            } else {
+            } else if (
+                token &&
+                /^(?:\d+\.?\d*|\.\d+)$/.test(token)
+            ) {
 
-                const token = tokens[position++];
+                position++;
+                value = Number(token);
 
-                if (
-                    token === undefined ||
-                    !/^(?:\d+\.?\d*|\.\d+)$/.test(token)
-                ) {
-                    throw new Error("Invalid number");
+            } else if (token && /^[A-Za-z]+$/.test(token)) {
+
+                position++;
+
+                const name = token.toLowerCase();
+
+                if (name === "pi") {
+
+                    value = Math.PI;
+
+                } else if (name === "e") {
+
+                    value = Math.E;
+
+                } else {
+
+                    if (tokens[position] !== "(") {
+                        throw new Error("Function bracket missing");
+                    }
+
+                    position++;
+
+                    const argument = parseExpression();
+
+                    if (tokens[position] !== ")") {
+                        throw new Error("Missing bracket");
+                    }
+
+                    position++;
+
+                    value = calculateFunction(name, argument);
                 }
 
-                value = Number(token);
+            } else {
+
+                throw new Error("Invalid number");
             }
 
+            // POSTFIX PERCENTAGE
             while (tokens[position] === "%") {
                 position++;
                 value /= 100;
@@ -181,28 +256,91 @@ document.addEventListener("DOMContentLoaded", () => {
         return Number(answer.toPrecision(12));
     }
 
+    // SCIENTIFIC FUNCTIONS
+    function calculateFunction(name, value) {
+
+        let angle = value;
+
+        if (angleMode === "DEG") {
+            angle = value * Math.PI / 180;
+        }
+
+        switch (name) {
+
+            case "sin":
+                return Math.sin(angle);
+
+            case "cos":
+                return Math.cos(angle);
+
+            case "tan":
+
+                if (Math.abs(Math.cos(angle)) < 1e-12) {
+                    throw new Error("Undefined tangent");
+                }
+
+                return Math.tan(angle);
+
+            case "log":
+
+                if (value <= 0) {
+                    throw new Error("Invalid logarithm");
+                }
+
+                return Math.log10(value);
+
+            case "ln":
+
+                if (value <= 0) {
+                    throw new Error("Invalid logarithm");
+                }
+
+                return Math.log(value);
+
+            case "sqrt":
+
+                if (value < 0) {
+                    throw new Error("Invalid square root");
+                }
+
+                return Math.sqrt(value);
+
+            default:
+                throw new Error("Unknown function");
+        }
+    }
+
     // DISPLAY
     function updateDisplay() {
 
+        const expressionText = expression || "0";
+
         if (expressionDisplay) {
-            expressionDisplay.textContent =
-                expression || "0";
+            expressionDisplay.textContent = expressionText;
         }
 
         if (resultDisplay) {
             resultDisplay.textContent = result;
         }
 
-        if (resultDisplay) {
-
-            const length = resultDisplay.textContent.length;
-
-            if (length > 12) {
-                resultDisplay.style.fontSize = "clamp(30px, 9vw, 48px)";
-            } else {
-                resultDisplay.style.fontSize = "";
-            }
+        if (scientificExpression) {
+            scientificExpression.textContent = expressionText;
         }
+
+        if (scientificResult) {
+            scientificResult.textContent = result;
+        }
+
+        [resultDisplay, scientificResult].forEach((display) => {
+
+            if (!display) return;
+
+            const length = display.textContent.length;
+
+            display.style.fontSize = length > 12
+                ? "clamp(28px, 7vw, 45px)"
+                : "";
+        });
     }
 
     // HISTORY
@@ -228,7 +366,8 @@ document.addEventListener("DOMContentLoaded", () => {
             id: Date.now(),
             expression: calculation,
             result: answer,
-            date: new Date().toLocaleString("en-IN")
+            date: new Date().toLocaleString("en-IN"),
+            type: scientificMode ? "Scientific" : "Basic"
         });
 
         try {
@@ -258,7 +397,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!AudioContextClass) return;
 
             const audio = new AudioContextClass();
-
             const oscillator = audio.createOscillator();
             const gain = audio.createGain();
 
@@ -271,7 +409,6 @@ document.addEventListener("DOMContentLoaded", () => {
             gain.connect(audio.destination);
 
             oscillator.start();
-
             oscillator.stop(audio.currentTime + 0.04);
 
             oscillator.onended = () => audio.close();
@@ -311,12 +448,10 @@ document.addEventListener("DOMContentLoaded", () => {
     function deleteLast() {
 
         if (justCalculated) {
-            expression = String(expression);
             justCalculated = false;
         }
 
         expression = expression.slice(0, -1);
-
         result = expression || "0";
 
         updateDisplay();
@@ -325,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // INPUT
     function addValue(value) {
 
-        const operators = ["+", "-", "*", "/"];
+        const operators = ["+", "-", "*", "/", "^"];
 
         if (justCalculated) {
 
@@ -333,10 +468,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 !operators.includes(value) &&
                 value !== "%"
             ) {
-
                 expression = "";
                 result = "0";
-
             }
 
             justCalculated = false;
@@ -358,7 +491,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (value === ".") {
 
             const currentNumber =
-                expression.split(/[+\-*/()%]/).pop();
+                expression.split(/[+\-*/^()%]/).pop();
 
             if (currentNumber.includes(".")) {
                 return;
@@ -371,13 +504,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (value === "%") {
 
-            if (!expression || /[+\-*/%]$/.test(expression)) {
+            if (
+                !expression ||
+                /[+\-*/^%]$/.test(expression)
+            ) {
                 return;
             }
         }
 
         expression += value;
+        result = expression;
 
+        updateDisplay();
+    }
+
+    // SCIENTIFIC FUNCTION INPUT
+    function addFunction(name) {
+
+        if (justCalculated) {
+            expression = "";
+            result = "0";
+            justCalculated = false;
+        }
+
+        expression += name + "(";
+        result = expression;
+
+        updateDisplay();
+    }
+
+    // SQUARE
+    function squareNumber() {
+
+        if (!expression) return;
+
+        if (justCalculated) {
+            justCalculated = false;
+        }
+
+        expression += "^2";
         result = expression;
 
         updateDisplay();
@@ -388,14 +553,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!expression) return;
 
-        if (expression.startsWith("-")) {
-            expression = expression.substring(1);
-        } else {
-            expression = "-" + expression;
+        if (justCalculated) {
+            expression = String(-Number(expression));
+            result = formatNumber(Number(expression));
+            justCalculated = false;
+            updateDisplay();
+            return;
         }
 
+        expression = expression.startsWith("-")
+            ? expression.substring(1)
+            : "-" + expression;
+
         result = expression;
-        justCalculated = false;
 
         updateDisplay();
     }
@@ -408,9 +578,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
 
             const calculation = expression;
-
             const answer = calculateExpression(calculation);
-
             const formatted = formatNumber(answer);
 
             saveHistory(calculation, formatted);
@@ -425,12 +593,56 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (error) {
 
             result = "Error";
+            justCalculated = false;
+
             updateDisplay();
 
+            console.warn("Calculation error:", error.message);
         }
     }
 
-    // BUTTON EVENTS
+    // COMMON BUTTON ACTIONS
+    function handleButton(button) {
+
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+        const functionName = button.dataset.function;
+
+        buttonFeedback();
+
+        if (value !== undefined) {
+            addValue(value);
+        }
+
+        if (functionName) {
+            addFunction(functionName);
+        }
+
+        switch (action) {
+
+            case "clear":
+                clearCalculator();
+                break;
+
+            case "delete":
+                deleteLast();
+                break;
+
+            case "calculate":
+                calculate();
+                break;
+
+            case "sign":
+                toggleSign();
+                break;
+
+            case "square":
+                squareNumber();
+                break;
+        }
+    }
+
+    // BASIC BUTTON EVENTS
     if (buttons) {
 
         buttons.addEventListener("click", (event) => {
@@ -439,35 +651,49 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!button) return;
 
-            buttonFeedback();
-
-            const value = button.dataset.value;
-            const action = button.dataset.action;
-
-            if (value !== undefined) {
-                addValue(value);
-            }
-
-            switch (action) {
-
-                case "clear":
-                    clearCalculator();
-                    break;
-
-                case "delete":
-                    deleteLast();
-                    break;
-
-                case "calculate":
-                    calculate();
-                    break;
-
-                case "sign":
-                    toggleSign();
-                    break;
-            }
+            handleButton(button);
         });
     }
+
+    // SCIENTIFIC BUTTON EVENTS
+    if (scientificButtons) {
+
+        scientificButtons.addEventListener("click", (event) => {
+
+            const button = event.target.closest("button");
+
+            if (!button) return;
+
+            handleButton(button);
+        });
+    }
+
+    // DEG / RAD MODE
+    function updateAngleMode() {
+
+        if (!angleButton) return;
+
+        angleButton.textContent = angleMode;
+        angleButton.dataset.mode = angleMode;
+    }
+
+    if (angleButton) {
+
+        angleButton.addEventListener("click", () => {
+
+            buttonFeedback();
+
+            angleMode = angleMode === "DEG"
+                ? "RAD"
+                : "DEG";
+
+            localStorage.setItem(ANGLE_KEY, angleMode);
+
+            updateAngleMode();
+        });
+    }
+
+    updateAngleMode();
 
     // KEYBOARD
     document.addEventListener("keydown", (event) => {
@@ -485,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
             addValue(event.key);
 
         } else if (
-            ["+", "-", "*", "/", "%", "(", ")"].includes(event.key)
+            ["+", "-", "*", "/", "%", "(", ")", "^"].includes(event.key)
         ) {
 
             addValue(event.key);
@@ -523,7 +749,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 !sidebar.contains(event.target) &&
                 !menuButton.contains(event.target)
             ) {
-
                 sidebar.classList.remove("open");
             }
         });
@@ -558,12 +783,11 @@ document.addEventListener("DOMContentLoaded", () => {
                     : "dark";
 
             localStorage.setItem(THEME_KEY, newTheme);
-
             applyTheme(newTheme);
         });
     }
 
-    // SETTINGS API FOR FUTURE SETTINGS PAGE
+    // SETTINGS API
     window.MATHIX_SETTINGS = {
 
         getSound: () => soundEnabled,
@@ -594,12 +818,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
         clearHistory: () => {
             localStorage.removeItem(HISTORY_KEY);
+        },
+
+        getAngleMode: () => angleMode,
+
+        setAngleMode: (mode) => {
+
+            if (mode !== "DEG" && mode !== "RAD") {
+                return;
+            }
+
+            angleMode = mode;
+
+            localStorage.setItem(ANGLE_KEY, angleMode);
+            updateAngleMode();
         }
     };
 
     // NAVIGATION
-    const navItems =
-        document.querySelectorAll(".nav-item");
+    const navItems = document.querySelectorAll(".nav-item");
 
     navItems.forEach((item) => {
 
@@ -618,9 +855,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     item.textContent.trim();
             }
 
+            scientificMode = page === "scientific";
+
+            if (calculatorPage) {
+                calculatorPage.hidden = scientificMode;
+            }
+
+            if (scientificPage) {
+                scientificPage.hidden = !scientificMode;
+            }
+
             if (sidebar) {
                 sidebar.classList.remove("open");
             }
+
+            updateDisplay();
         });
     });
 
