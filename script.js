@@ -22,10 +22,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const scientificPage = document.getElementById("scientificPage");
     const timePage = document.getElementById("timePage");
 
-    const angleButton = document.getElementById("angleButton");
-    const pageTitle = document.getElementById("pageTitle");
-    const currentDate = document.getElementById("currentDate");
-
     // TIME ELEMENTS
     const timeRows = document.getElementById("timeRows");
     const timeOperation = document.getElementById("timeOperation");
@@ -103,8 +99,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const cleanInput = input.replace(/\s/g, "");
 
+        // FIXED: Forward slash is now escaped as \/
         const tokens = cleanInput.match(
-            /[A-Za-z]+|(?:\d+\.?\d*|\.\d+)|[()+\-*/%^]/g
+            /[A-Za-z]+|(?:\d+\.?\d*|\.\d+)|[()+\-*\/%^]/g
         );
 
         if (
@@ -385,9 +382,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
 
-            return JSON.parse(
+            const history = JSON.parse(
                 localStorage.getItem(HISTORY_KEY)
-            ) || [];
+            );
+
+            return Array.isArray(history) ? history : [];
 
         } catch {
 
@@ -1127,7 +1126,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // COPY RESULT
+    // ==========================================
 
     async function copyText(text) {
 
@@ -1178,12 +1179,10 @@ document.addEventListener("DOMContentLoaded", () => {
                     "Time"
                 );
 
-                const originalText = "Copy Result";
-
                 copyTimeResultButton.textContent = "Copied!";
 
                 setTimeout(() => {
-                    copyTimeResultButton.textContent = originalText;
+                    copyTimeResultButton.textContent = "Copy Result";
                 }, 1500);
 
             } catch (error) {
@@ -1198,7 +1197,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // CLEAR TIME CALCULATOR
+    // ==========================================
 
     if (clearTimeCalculatorButton && timeRows) {
 
