@@ -1,13 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
-
     <title>MATHIX | Smart Calculator</title>
     <meta name="description" content="MATHIX - Your all-in-one offline smart calculator.">
-
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./assets/images/logo.png">
     <link rel="apple-touch-icon" href="./assets/images/logo.png">
@@ -43,15 +42,12 @@
     </aside>
 
     <main id="main-content">
-
         <header id="topbar">
             <button id="menuButton" aria-label="Toggle menu">☰</button>
-
             <div class="page-heading">
                 <h2 id="pageTitle">Basic Calculator</h2>
                 <p id="currentDate"></p>
             </div>
-
             <button id="themeButton" aria-label="Toggle theme">◐</button>
         </header>
 
@@ -60,7 +56,6 @@
             <!-- BASIC CALCULATOR -->
             <div id="calculatorPage">
                 <div class="calculator-container">
-
                     <div class="calculator-display">
                         <div id="expression">0</div>
                         <div id="result">0</div>
@@ -98,7 +93,6 @@
             <!-- SCIENTIFIC CALCULATOR -->
             <div id="scientificPage" hidden>
                 <div class="calculator-container scientific-container">
-
                     <div class="scientific-toolbar">
                         <span>ANGLE MODE</span>
                         <button id="angleButton" data-mode="DEG">DEG</button>
@@ -110,7 +104,6 @@
                     </div>
 
                     <div id="scientificButtons" class="scientific-buttons">
-
                         <button data-action="clear">AC</button>
                         <button data-action="delete">DEL</button>
                         <button data-value="(">(</button>
@@ -154,18 +147,15 @@
             </div>
 
             <!-- TIME CALCULATOR -->
-            <div id="timePage" hidden>
-
-                <div class="time-calculator">
-
-                    <div class="time-intro">
+            <div id="timePage" class="tool-page" hidden>
+                <div class="tool-card time-calculator">
+                    <div class="tool-intro">
                         <h2>Time Calculator</h2>
                         <p>Add or subtract multiple time values accurately.</p>
                     </div>
 
-                    <div class="time-mode-section">
+                    <div class="field-group">
                         <label for="timeOperation">Calculation Mode</label>
-
                         <select id="timeOperation">
                             <option value="add">Add Time (+)</option>
                             <option value="subtract">Subtract Time (−)</option>
@@ -174,136 +164,303 @@
 
                     <div class="time-entries-header">
                         <h3>Time Entries</h3>
-                        <button id="addTimeRow" type="button">+ Add Time</button>
+                        <button id="addTimeRow" class="secondary-button" type="button">+ Add Time</button>
                     </div>
 
                     <div id="timeRows">
-
                         <div class="time-row">
                             <span class="time-row-number">1</span>
-
                             <div class="time-input-group">
                                 <label>Hours</label>
-                                <input
-                                    type="number"
-                                    class="time-hours"
-                                    min="0"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="0">
+                                <input type="number" class="time-hours" min="0" step="1" value="0">
                             </div>
-
                             <span class="time-colon">:</span>
-
                             <div class="time-input-group">
                                 <label>Minutes</label>
-                                <input
-                                    type="number"
-                                    class="time-minutes"
-                                    min="0"
-                                    max="59"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="30">
+                                <input type="number" class="time-minutes" min="0" max="59" step="1" value="30">
                             </div>
-
                             <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
                         </div>
-
-                        <div class="time-row">
-                            <span class="time-row-number">2</span>
-
-                            <div class="time-input-group">
-                                <label>Hours</label>
-                                <input
-                                    type="number"
-                                    class="time-hours"
-                                    min="0"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="1">
-                            </div>
-
-                            <span class="time-colon">:</span>
-
-                            <div class="time-input-group">
-                                <label>Minutes</label>
-                                <input
-                                    type="number"
-                                    class="time-minutes"
-                                    min="0"
-                                    max="59"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="0">
-                            </div>
-
-                            <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
-                        </div>
-
-                        <div class="time-row">
-                            <span class="time-row-number">3</span>
-
-                            <div class="time-input-group">
-                                <label>Hours</label>
-                                <input
-                                    type="number"
-                                    class="time-hours"
-                                    min="0"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="2">
-                            </div>
-
-                            <span class="time-colon">:</span>
-
-                            <div class="time-input-group">
-                                <label>Minutes</label>
-                                <input
-                                    type="number"
-                                    class="time-minutes"
-                                    min="0"
-                                    max="59"
-                                    step="1"
-                                    inputmode="numeric"
-                                    placeholder="00"
-                                    value="10">
-                            </div>
-
-                            <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
-                        </div>
-
                     </div>
 
-                    <div class="time-result-card">
-
-                        <span class="time-result-label">TOTAL TIME</span>
-
-                        <div id="timeResult">03:40</div>
-
-                        <p id="timeResultDetails">3 hours and 40 minutes</p>
-
-                        <div class="time-result-actions">
-                            <button id="copyTimeResult" type="button">Copy Result</button>
-                            <button id="clearTimeCalculator" type="button">Clear All</button>
+                    <div class="result-card">
+                        <span class="result-label">TOTAL TIME</span>
+                        <div id="timeResult">00:30</div>
+                        <p id="timeResultDetails">30 minutes</p>
+                        <div class="result-actions">
+                            <button id="copyTimeResult" class="primary-button" type="button">Copy Result</button>
+                            <button id="clearTimeCalculator" class="secondary-button" type="button">Clear All</button>
                         </div>
-
                     </div>
-
-                    <p id="timeError" class="time-error" aria-live="polite"></p>
-
-                    <div class="time-info">
-                        <h3>How it works</h3>
-                        <p>Enter hours and minutes separately. Minutes must be between 0 and 59. The total updates automatically whenever you change an entry.</p>
-                    </div>
-
+                    <p id="timeError" class="error-message" aria-live="polite"></p>
                 </div>
+            </div>
 
+            <!-- DATE CALCULATOR -->
+            <div id="datePage" class="tool-page" hidden>
+                <div class="tool-card">
+                    <div class="tool-intro">
+                        <h2>Date Calculator</h2>
+                        <p>Calculate date differences or add and subtract time from a date.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="dateMode">Calculation Type</label>
+                        <select id="dateMode">
+                            <option value="difference">Date Difference</option>
+                            <option value="add">Add Days / Months / Years</option>
+                            <option value="subtract">Subtract Days / Months / Years</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="dateStart">Start Date</label>
+                        <input type="date" id="dateStart">
+                    </div>
+
+                    <div id="dateEndGroup" class="field-group">
+                        <label for="dateEnd">End Date</label>
+                        <input type="date" id="dateEnd">
+                    </div>
+
+                    <div id="dateAmountGroup" class="date-amount-grid" hidden>
+                        <div class="field-group">
+                            <label for="dateDays">Days</label>
+                            <input type="number" id="dateDays" min="0" value="0">
+                        </div>
+                        <div class="field-group">
+                            <label for="dateMonths">Months</label>
+                            <input type="number" id="dateMonths" min="0" value="0">
+                        </div>
+                        <div class="field-group">
+                            <label for="dateYears">Years</label>
+                            <input type="number" id="dateYears" min="0" value="0">
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <span class="result-label">RESULT</span>
+                        <div id="dateResult" class="tool-result">Select dates</div>
+                        <p id="dateResultDetails">Your result will appear here.</p>
+                        <div class="result-actions">
+                            <button id="copyDateResult" class="primary-button" type="button">Copy Result</button>
+                            <button id="clearDateCalculator" class="secondary-button" type="button">Clear</button>
+                        </div>
+                    </div>
+                    <p id="dateError" class="error-message" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- UNIT CONVERTER -->
+            <div id="converterPage" class="tool-page" hidden>
+                <div class="tool-card">
+                    <div class="tool-intro">
+                        <h2>Unit Converter</h2>
+                        <p>Convert common measurement units instantly.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="unitCategory">Category</label>
+                        <select id="unitCategory">
+                            <option value="length">Length</option>
+                            <option value="weight">Weight</option>
+                            <option value="temperature">Temperature</option>
+                            <option value="area">Area</option>
+                            <option value="volume">Volume</option>
+                            <option value="speed">Speed</option>
+                            <option value="time">Time</option>
+                            <option value="data">Data Storage</option>
+                        </select>
+                    </div>
+
+                    <div class="converter-grid">
+                        <div class="field-group">
+                            <label for="unitFromValue">From</label>
+                            <input type="number" id="unitFromValue" value="1" step="any">
+                            <select id="unitFrom"></select>
+                        </div>
+
+                        <div class="swap-area">
+                            <button id="swapUnits" class="swap-button" type="button" aria-label="Swap units">⇄</button>
+                        </div>
+
+                        <div class="field-group">
+                            <label for="unitToValue">To</label>
+                            <input type="text" id="unitToValue" readonly>
+                            <select id="unitTo"></select>
+                        </div>
+                    </div>
+
+                    <div class="result-card">
+                        <span class="result-label">CONVERSION RESULT</span>
+                        <div id="unitResult" class="tool-result">1</div>
+                        <p id="unitResultDetails">1 meter = 1 meter</p>
+                        <div class="result-actions">
+                            <button id="copyUnitResult" class="primary-button" type="button">Copy Result</button>
+                            <button id="clearUnitConverter" class="secondary-button" type="button">Clear</button>
+                        </div>
+                    </div>
+                    <p id="unitError" class="error-message" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- PERCENTAGE CALCULATOR -->
+            <div id="percentagePage" class="tool-page" hidden>
+                <div class="tool-card">
+                    <div class="tool-intro">
+                        <h2>Percentage Calculator</h2>
+                        <p>Calculate percentages, increases, decreases and differences.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="percentageMode">Calculation Type</label>
+                        <select id="percentageMode">
+                            <option value="of">What is X% of Y?</option>
+                            <option value="is">X is what percentage of Y?</option>
+                            <option value="change">Percentage increase / decrease</option>
+                            <option value="difference">Percentage difference</option>
+                        </select>
+                    </div>
+
+                    <div class="field-group">
+                        <label id="percentageLabelOne" for="percentageValueOne">Percentage (%)</label>
+                        <input type="number" id="percentageValueOne" step="any" placeholder="Enter percentage">
+                    </div>
+
+                    <div class="field-group">
+                        <label id="percentageLabelTwo" for="percentageValueTwo">Number</label>
+                        <input type="number" id="percentageValueTwo" step="any" placeholder="Enter number">
+                    </div>
+
+                    <div class="field-group" id="percentageThirdGroup" hidden>
+                        <label for="percentageValueThree">New Value</label>
+                        <input type="number" id="percentageValueThree" step="any" placeholder="Enter new value">
+                    </div>
+
+                    <div class="result-card">
+                        <span class="result-label">RESULT</span>
+                        <div id="percentageResult" class="tool-result">0</div>
+                        <p id="percentageDetails">Enter values to calculate.</p>
+                        <div class="result-actions">
+                            <button id="copyPercentageResult" class="primary-button" type="button">Copy Result</button>
+                            <button id="clearPercentageCalculator" class="secondary-button" type="button">Clear</button>
+                        </div>
+                    </div>
+                    <p id="percentageError" class="error-message" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- AGE CALCULATOR -->
+            <div id="agePage" class="tool-page" hidden>
+                <div class="tool-card">
+                    <div class="tool-intro">
+                        <h2>Age Calculator</h2>
+                        <p>Find your exact age and next birthday countdown.</p>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="birthDate">Date of Birth</label>
+                        <input type="date" id="birthDate">
+                    </div>
+
+                    <div class="field-group">
+                        <label for="ageAsOf">Calculate Age On</label>
+                        <input type="date" id="ageAsOf">
+                    </div>
+
+                    <div class="result-card">
+                        <span class="result-label">YOUR EXACT AGE</span>
+                        <div id="ageResult" class="tool-result">--</div>
+                        <p id="ageDetails">Select your date of birth.</p>
+                        <div class="age-extra">
+                            <div>
+                                <strong id="ageTotalDays">--</strong>
+                                <span>Total Days</span>
+                            </div>
+                            <div>
+                                <strong id="ageNextBirthday">--</strong>
+                                <span>Days to Birthday</span>
+                            </div>
+                        </div>
+                        <div class="result-actions">
+                            <button id="copyAgeResult" class="primary-button" type="button">Copy Result</button>
+                            <button id="clearAgeCalculator" class="secondary-button" type="button">Clear</button>
+                        </div>
+                    </div>
+                    <p id="ageError" class="error-message" aria-live="polite"></p>
+                </div>
+            </div>
+
+            <!-- HISTORY -->
+            <div id="historyPage" class="tool-page" hidden>
+                <div class="tool-card history-card">
+                    <div class="tool-intro history-heading">
+                        <div>
+                            <h2>Calculation History</h2>
+                            <p>Your saved calculations are stored on this device.</p>
+                        </div>
+                        <button id="clearHistory" class="danger-button" type="button">Clear All</button>
+                    </div>
+
+                    <div class="history-toolbar">
+                        <select id="historyFilter">
+                            <option value="all">All Calculations</option>
+                            <option value="Basic">Basic</option>
+                            <option value="Scientific">Scientific</option>
+                            <option value="Time">Time</option>
+                            <option value="Date">Date</option>
+                            <option value="Unit">Unit Converter</option>
+                            <option value="Percentage">Percentage</option>
+                            <option value="Age">Age</option>
+                        </select>
+                        <span id="historyCount">0 records</span>
+                    </div>
+
+                    <div id="historyList" class="history-list"></div>
+                    <div id="historyEmpty" class="empty-state">No calculation history yet.</div>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="settingsPage" class="tool-page" hidden>
+                <div class="tool-card">
+                    <div class="tool-intro">
+                        <h2>Settings</h2>
+                        <p>Manage your MATHIX preferences.</p>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Button Sound</strong>
+                            <p>Play sound when using calculator buttons.</p>
+                        </div>
+                        <input type="checkbox" id="soundToggle" checked>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Vibration</strong>
+                            <p>Enable vibration feedback where supported.</p>
+                        </div>
+                        <input type="checkbox" id="vibrationToggle" checked>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Angle Mode</strong>
+                            <p>Scientific calculator angle measurement.</p>
+                        </div>
+                        <button id="settingsAngleButton" class="secondary-button" type="button">DEG</button>
+                    </div>
+
+                    <div class="setting-row">
+                        <div>
+                            <strong>Theme</strong>
+                            <p>Switch between dark and light appearance.</p>
+                        </div>
+                        <button id="settingsThemeButton" class="secondary-button" type="button">Toggle Theme</button>
+                    </div>
+                </div>
             </div>
 
         </section>
@@ -313,19 +470,14 @@
 <script src="./script.js"></script>
 
 <script>
-    if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => {
-            navigator.serviceWorker.register("./service-worker.js")
-                .then((registration) => {
-                    console.log("MATHIX Offline Support Activated", registration.scope);
-                })
-                .catch((error) => {
-                    console.error("MATHIX Service Worker Error:", error);
-                });
-        });
-    }
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+            .then(registration => console.log("MATHIX Offline Support Activated", registration.scope))
+            .catch(error => console.error("MATHIX Service Worker Error:", error));
+    });
+}
 </script>
 
 </body>
 </html>
-
