@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "mathix-cache-v1";
+const CACHE_NAME = "mathix-cache-v2";
 
 const FILES_TO_CACHE = [
     "./",
@@ -9,7 +8,6 @@ const FILES_TO_CACHE = [
     "./manifest.json"
 ];
 
-// Install and cache app files
 self.addEventListener("install", (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
@@ -20,7 +18,6 @@ self.addEventListener("install", (event) => {
     self.skipWaiting();
 });
 
-// Activate and remove old cache
 self.addEventListener("activate", (event) => {
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -35,17 +32,19 @@ self.addEventListener("activate", (event) => {
     self.clients.claim();
 });
 
-// Offline file loading
 self.addEventListener("fetch", (event) => {
+
     if (event.request.method !== "GET") return;
 
     event.respondWith(
         caches.match(event.request).then((cachedResponse) => {
+
             if (cachedResponse) {
                 return cachedResponse;
             }
 
             return fetch(event.request).then((networkResponse) => {
+
                 if (
                     networkResponse &&
                     networkResponse.status === 200 &&
@@ -59,11 +58,18 @@ self.addEventListener("fetch", (event) => {
                 }
 
                 return networkResponse;
+
+            }).catch(() => {
+
+                if (event.request.mode === "navigate") {
+                    return caches.match("./index.html");
+                }
+
+                return new Response("Offline", {
+                    status: 503,
+                    statusText: "Offline"
+                });
             });
-        }).catch(() => {
-            if (event.request.mode === "navigate") {
-                return caches.match("./index.html");
-            }
         })
     );
 });
