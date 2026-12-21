@@ -1,0 +1,10 @@
+
+{
+  "appId": "com.nirmal.mathix",
+  "appName": "MATHIX",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "android": {
+    "allowMixedContent": false
+  }
+}
