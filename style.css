@@ -1,15 +1,17 @@
+
 :root {
     --background: #000000;
     --surface: #111111;
+    --surface-two: #191919;
     --text: #ffffff;
     --muted: #8e8e93;
     --number: #333333;
-    --number-hover: #484848;
     --utility: #a5a5a5;
     --utility-text: #000000;
     --operator: #ff9f0a;
-    --border: #252525;
+    --border: #292929;
     --sidebar: #171717;
+    --danger: #ef4444;
 }
 
 * {
@@ -116,13 +118,13 @@ button {
     flex: 1;
     min-width: 0;
     margin-left: 255px;
-    background: #000000;
+    background: var(--background);
 }
 
 #topbar {
     height: 70px;
     padding: 0 30px;
-    background: #000000;
+    background: var(--background);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -134,11 +136,11 @@ button {
 .page-heading h2 {
     font-size: 18px;
     font-weight: 600;
-    color: #ffffff;
+    color: var(--text);
 }
 
 .page-heading p {
-    color: #777777;
+    color: var(--muted);
     font-size: 11px;
     margin-top: 4px;
 }
@@ -161,7 +163,7 @@ button {
     padding: 15px 25px 35px;
 }
 
-/* BASIC CALCULATOR */
+/* CALCULATORS */
 
 .calculator-container {
     width: 100%;
@@ -203,8 +205,6 @@ button {
     max-width: 100%;
 }
 
-/* BASIC BUTTON GRID */
-
 .calculator-buttons {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -224,7 +224,7 @@ button {
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: transform 0.12s ease, filter 0.12s ease, background 0.12s ease;
+    transition: transform 0.12s ease, filter 0.12s ease;
 }
 
 .calculator-buttons button:hover,
@@ -238,8 +238,6 @@ button {
     filter: brightness(1.4);
 }
 
-/* ORANGE OPERATORS */
-
 .calculator-buttons button:nth-child(4),
 .calculator-buttons button:nth-child(8),
 .calculator-buttons button:nth-child(12),
@@ -251,8 +249,6 @@ button {
     font-weight: 500;
 }
 
-/* UTILITY BUTTONS */
-
 .calculator-buttons button[data-action="clear"],
 .calculator-buttons button[data-action="delete"],
 .calculator-buttons button[data-value="%"] {
@@ -262,7 +258,7 @@ button {
     font-weight: 500;
 }
 
-/* SCIENTIFIC CALCULATOR */
+/* SCIENTIFIC */
 
 .scientific-toolbar {
     display: flex;
@@ -333,64 +329,183 @@ button {
     font-weight: 600;
 }
 
-/* TIME CALCULATOR */
+/* COMMON TOOL PAGES */
 
-.time-calculator {
+.tool-page {
     width: 100%;
-    max-width: 650px;
+}
+
+.tool-card {
+    width: 100%;
+    max-width: 680px;
     margin: 20px auto;
-    padding: 25px;
+    padding: 26px;
     background: #080808;
-    border: 1px solid #242424;
+    border: 1px solid #292929;
     border-radius: 22px;
 }
 
-.time-intro {
-    margin-bottom: 28px;
+.tool-intro {
+    margin-bottom: 27px;
 }
 
-.time-intro h2 {
+.tool-intro h2 {
     font-size: 25px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--text);
     margin-bottom: 8px;
 }
 
-.time-intro p {
-    color: #8e8e93;
+.tool-intro p {
+    color: var(--muted);
     font-size: 14px;
     line-height: 1.6;
 }
 
-.time-mode-section {
+.field-group {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-bottom: 28px;
+    gap: 9px;
+    margin-bottom: 20px;
+    min-width: 0;
 }
 
-.time-mode-section label {
+.field-group label {
     color: #b5b5b5;
     font-size: 13px;
     font-weight: 600;
 }
 
-#timeOperation {
+.field-group input,
+.field-group select {
     width: 100%;
+    min-width: 0;
     min-height: 48px;
-    padding: 0 15px;
-    border-radius: 12px;
-    border: 1px solid #303030;
-    background: #1b1b1b;
+    padding: 0 14px;
+    border: 1px solid #353535;
+    border-radius: 11px;
+    background: #191919;
     color: #ffffff;
     outline: none;
     font-size: 14px;
-    cursor: pointer;
 }
 
-#timeOperation:focus {
+.field-group input:focus,
+.field-group select:focus {
     border-color: var(--operator);
 }
+
+.field-group input[readonly] {
+    color: var(--operator);
+    font-weight: 700;
+}
+
+.field-group input[type="date"] {
+    color-scheme: dark;
+}
+
+.result-card {
+    margin-top: 27px;
+    padding: 25px 18px;
+    border: 1px solid #343434;
+    border-radius: 17px;
+    background: linear-gradient(145deg, #191919, #101010);
+    text-align: center;
+}
+
+.result-label {
+    display: block;
+    color: #999999;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+}
+
+#timeResult {
+    color: var(--operator);
+    font-size: clamp(42px, 10vw, 58px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    overflow-wrap: anywhere;
+}
+
+#timeResultDetails,
+#dateResultDetails,
+#unitResultDetails,
+#percentageDetails,
+#ageDetails {
+    margin-top: 10px;
+    color: #aaaaaa;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tool-result {
+    color: var(--operator);
+    font-size: clamp(30px, 7vw, 46px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.result-actions button,
+.primary-button,
+.secondary-button,
+.danger-button {
+    min-width: 115px;
+    padding: 12px 17px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.primary-button {
+    background: var(--operator);
+    color: #ffffff;
+}
+
+.primary-button:hover {
+    filter: brightness(1.15);
+}
+
+.secondary-button {
+    background: #303030;
+    color: #ffffff;
+    border: 1px solid #414141;
+}
+
+.secondary-button:hover {
+    background: #414141;
+}
+
+.danger-button {
+    background: #3a1717;
+    color: #ff8585;
+    border: 1px solid #612626;
+}
+
+.danger-button:hover {
+    background: #552020;
+}
+
+.error-message {
+    min-height: 18px;
+    margin-top: 12px;
+    color: #ff7777;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* TIME CALCULATOR */
 
 .time-entries-header {
     display: flex;
@@ -406,18 +521,9 @@ button {
 }
 
 #addTimeRow {
-    background: #252525;
-    color: var(--operator);
-    border: 1px solid #383838;
+    min-width: 0;
     padding: 11px 15px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-#addTimeRow:hover {
-    background: #333333;
+    color: var(--operator);
 }
 
 #timeRows {
@@ -434,11 +540,6 @@ button {
     background: #151515;
     border: 1px solid #282828;
     border-radius: 14px;
-    transition: border-color 0.2s;
-}
-
-.time-row:focus-within {
-    border-color: #555555;
 }
 
 .time-row-number {
@@ -466,7 +567,6 @@ button {
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .time-input-group input {
@@ -482,14 +582,6 @@ button {
     font-weight: 600;
     text-align: center;
     outline: none;
-    appearance: textfield;
-    -moz-appearance: textfield;
-}
-
-.time-input-group input::-webkit-inner-spin-button,
-.time-input-group input::-webkit-outer-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
 }
 
 .time-input-group input:focus {
@@ -503,7 +595,6 @@ button {
     height: 43px;
     display: flex;
     align-items: center;
-    flex-shrink: 0;
 }
 
 .remove-time-row {
@@ -514,11 +605,6 @@ button {
     background: #252525;
     color: #ff7777;
     font-size: 24px;
-    transition: 0.2s;
-}
-
-.remove-time-row:hover {
-    background: #402222;
 }
 
 .remove-time-row:disabled {
@@ -526,115 +612,315 @@ button {
     cursor: not-allowed;
 }
 
-.time-result-card {
-    margin-top: 30px;
-    padding: 25px 18px;
-    border: 1px solid #343434;
-    border-radius: 17px;
-    background: linear-gradient(145deg, #191919, #101010);
-    text-align: center;
+/* DATE */
+
+.date-amount-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
 }
 
-.time-result-label {
-    display: block;
-    color: #999999;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
+/* UNIT CONVERTER */
+
+.converter-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
 }
 
-#timeResult {
-    color: var(--operator);
-    font-size: clamp(42px, 10vw, 58px);
-    font-weight: 700;
-    letter-spacing: 2px;
-    overflow-wrap: anywhere;
-}
-
-#timeResultDetails {
-    margin-top: 10px;
-    color: #aaaaaa;
-    font-size: 13px;
-}
-
-.time-result-actions {
+.swap-area {
     display: flex;
     justify-content: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 24px;
+    padding-top: 22px;
 }
 
-.time-result-actions button {
-    min-width: 125px;
-    padding: 12px 17px;
-    border-radius: 10px;
-    font-size: 13px;
-    font-weight: 600;
-    transition: 0.2s;
-}
-
-#copyTimeResult {
-    background: var(--operator);
-    color: #ffffff;
-}
-
-#copyTimeResult:hover {
-    filter: brightness(1.15);
-}
-
-#clearTimeCalculator {
+.swap-button {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
     background: #303030;
-    color: #ffffff;
+    color: var(--operator);
+    font-size: 25px;
 }
 
-#clearTimeCalculator:hover {
+.swap-button:hover {
     background: #414141;
 }
 
-.time-error {
-    min-height: 18px;
-    margin-top: 12px;
-    color: #ff7777;
-    font-size: 13px;
-    text-align: center;
+/* AGE */
+
+.age-extra {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 22px;
 }
 
-.time-info {
-    margin-top: 25px;
-    padding: 17px;
-    background: #141414;
+.age-extra div {
+    background: #242424;
+    padding: 15px 10px;
     border-radius: 12px;
-    border-left: 3px solid var(--operator);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
 }
 
-.time-info h3 {
-    font-size: 13px;
-    margin-bottom: 8px;
-    color: #ffffff;
+.age-extra strong {
+    color: var(--operator);
+    font-size: 22px;
 }
 
-.time-info p {
-    color: #929292;
+.age-extra span {
+    color: #999999;
     font-size: 12px;
-    line-height: 1.7;
 }
 
-/* DARK THEME */
+/* HISTORY */
 
-body.dark {
-    --background: #000000;
-    --surface: #111111;
-    --text: #ffffff;
-    --muted: #8e8e93;
-    --number: #333333;
-    --number-hover: #484848;
-    --utility: #a5a5a5;
-    --utility-text: #000000;
-    --operator: #ff9f0a;
-    --border: #252525;
-    --sidebar: #171717;
+.history-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+}
+
+.history-heading .danger-button {
+    flex-shrink: 0;
+}
+
+.history-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.history-toolbar select {
+    min-height: 42px;
+    padding: 0 12px;
+    background: #191919;
+    color: white;
+    border: 1px solid #353535;
+    border-radius: 9px;
+}
+
+#historyCount {
+    color: #999999;
+    font-size: 12px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.history-item {
+    padding: 16px;
+    background: #151515;
+    border: 1px solid #292929;
+    border-radius: 13px;
+}
+
+.history-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.history-type {
+    color: var(--operator);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.history-date {
+    color: #777777;
+    font-size: 11px;
+}
+
+.history-expression {
+    color: #aaaaaa;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.history-result {
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 6px;
+    overflow-wrap: anywhere;
+}
+
+.history-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 13px;
+}
+
+.history-actions button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: #303030;
+    color: white;
+    font-size: 12px;
+}
+
+.history-actions button:last-child {
+    color: #ff8585;
+}
+
+.empty-state {
+    padding: 35px 15px;
+    text-align: center;
+    color: #888888;
+    font-size: 14px;
+}
+
+/* SETTINGS */
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #292929;
+}
+
+.setting-row:last-child {
+    border-bottom: none;
+}
+
+.setting-row strong {
+    color: white;
+    font-size: 14px;
+}
+
+.setting-row p {
+    color: #888888;
+    font-size: 12px;
+    margin-top: 5px;
+    line-height: 1.5;
+}
+
+.setting-row input[type="checkbox"] {
+    width: 21px;
+    height: 21px;
+    accent-color: var(--operator);
+    flex-shrink: 0;
+}
+
+/* LIGHT THEME */
+
+body.light {
+    --background: #f3f4f6;
+    --surface: #ffffff;
+    --surface-two: #eeeeee;
+    --text: #171717;
+    --muted: #666666;
+    --border: #dddddd;
+}
+
+body.light #sidebar {
+    background: #ffffff;
+    border-color: #dddddd;
+}
+
+body.light .brand,
+body.light .page-heading h2,
+body.light .tool-intro h2,
+body.light .time-entries-header h3,
+body.light .setting-row strong {
+    color: #171717;
+}
+
+body.light .nav-item {
+    color: #555555;
+}
+
+body.light .nav-item:hover,
+body.light .nav-item.active {
+    background: #e9e9e9;
+    color: #111111;
+}
+
+body.light #main-content,
+body.light #topbar {
+    background: var(--background);
+}
+
+body.light .tool-card {
+    background: #ffffff;
+    border-color: #dddddd;
+}
+
+body.light .field-group label {
+    color: #444444;
+}
+
+body.light .field-group input,
+body.light .field-group select,
+body.light .history-toolbar select {
+    background: #f6f6f6;
+    color: #171717;
+    border-color: #cccccc;
+}
+
+body.light .field-group input[type="date"] {
+    color-scheme: light;
+}
+
+body.light .result-card {
+    background: #f5f5f5;
+    border-color: #dddddd;
+}
+
+body.light .result-label,
+body.light #timeResultDetails,
+body.light #dateResultDetails,
+body.light #unitResultDetails,
+body.light #percentageDetails,
+body.light #ageDetails {
+    color: #555555;
+}
+
+body.light .time-row,
+body.light .history-item,
+body.light .setting-row div,
+body.light .age-extra div {
+    background: #f3f3f3;
+    border-color: #dddddd;
+}
+
+body.light .time-input-group input {
+    background: #ffffff;
+    color: #111111;
+    border-color: #cccccc;
+}
+
+body.light .history-result {
+    color: #171717;
+}
+
+body.light .history-expression,
+body.light .setting-row p {
+    color: #666666;
+}
+
+body.light .calculator-container {
+    background: #000000;
+}
+
+body.light .scientific-buttons button {
+    color: #ffffff;
 }
 
 /* MOBILE */
@@ -708,17 +994,17 @@ body.dark {
         font-size: clamp(14px, 4vw, 19px);
     }
 
-    .time-calculator {
+    .tool-card {
         margin: 10px auto;
-        padding: 18px 13px;
+        padding: 19px 14px;
         border-radius: 17px;
     }
 
-    .time-intro h2 {
+    .tool-intro h2 {
         font-size: 22px;
     }
 
-    .time-intro p {
+    .tool-intro p {
         font-size: 13px;
     }
 
@@ -752,17 +1038,40 @@ body.dark {
         font-size: 21px;
     }
 
-    .time-result-card {
+    .result-card {
         padding: 22px 10px;
     }
 
-    .time-result-actions {
+    .result-actions {
         gap: 8px;
     }
 
-    .time-result-actions button {
-        min-width: 110px;
+    .result-actions button {
+        min-width: 105px;
         padding: 11px 12px;
+    }
+
+    .converter-grid {
+        grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr);
+        gap: 7px;
+    }
+
+    .swap-button {
+        width: 35px;
+        height: 35px;
+        font-size: 21px;
+    }
+
+    .date-amount-grid {
+        gap: 7px;
+    }
+
+    .date-amount-grid .field-group input {
+        padding: 0 7px;
+    }
+
+    .history-heading {
+        flex-direction: column;
     }
 }
 
@@ -783,8 +1092,8 @@ body.dark {
         min-height: 150px;
     }
 
-    .time-calculator {
-        padding: 15px 9px;
+    .tool-card {
+        padding: 15px 10px;
     }
 
     .time-row {
@@ -802,6 +1111,17 @@ body.dark {
 
     .remove-time-row {
         width: 28px;
+    }
+
+    .converter-grid {
+        grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+        gap: 5px;
+    }
+
+    .swap-button {
+        width: 30px;
+        height: 30px;
+        font-size: 18px;
     }
 }
 
