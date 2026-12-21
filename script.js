@@ -22,7 +22,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const scientificPage = document.getElementById("scientificPage");
     const timePage = document.getElementById("timePage");
 
+    const angleButton = document.getElementById("angleButton");
+    const pageTitle = document.getElementById("pageTitle");
+    const currentDate = document.getElementById("currentDate");
+
     // TIME ELEMENTS
+
     const timeRows = document.getElementById("timeRows");
     const timeOperation = document.getElementById("timeOperation");
     const addTimeRowButton = document.getElementById("addTimeRow");
@@ -42,6 +47,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const VIBRATION_KEY = "mathix_vibration";
     const ANGLE_KEY = "mathix_angle_mode";
 
+    function readStorage(key, fallback) {
+        try {
+            const value = localStorage.getItem(key);
+            return value === null ? fallback : value;
+        } catch (error) {
+            return fallback;
+        }
+    }
+
+    function writeStorage(key, value) {
+        try {
+            localStorage.setItem(key, value);
+        } catch (error) {
+            console.error("Storage error:", error);
+        }
+    }
+
     // ==========================================
     // STATE
     // ==========================================
@@ -51,14 +73,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let justCalculated = false;
     let scientificMode = false;
 
-    let angleMode =
-        localStorage.getItem(ANGLE_KEY) || "DEG";
+    let angleMode = readStorage(ANGLE_KEY, "DEG");
 
-    let soundEnabled =
-        localStorage.getItem(SOUND_KEY) !== "false";
-
-    let vibrationEnabled =
-        localStorage.getItem(VIBRATION_KEY) !== "false";
+    let soundEnabled = readStorage(SOUND_KEY, "true") !== "false";
+    let vibrationEnabled = readStorage(VIBRATION_KEY, "true") !== "false";
 
     // ==========================================
     // DATE
@@ -81,7 +99,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     function formatNumber(number) {
-
         if (!Number.isFinite(number)) {
             return "Error";
         }
@@ -92,22 +109,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // SAFE SCIENTIFIC EXPRESSION PARSER
+    // SAFE EXPRESSION PARSER
     // ==========================================
 
     function calculateExpression(input) {
 
         const cleanInput = input.replace(/\s/g, "");
 
-        // FIXED: Forward slash is now escaped as \/
         const tokens = cleanInput.match(
             /[A-Za-z]+|(?:\d+\.?\d*|\.\d+)|[()+\-*\/%^]/g
         );
 
-        if (
-            !tokens ||
-            tokens.join("") !== cleanInput
-        ) {
+        if (!tokens || tokens.join("") !== cleanInput) {
             throw new Error("Invalid expression");
         }
 
@@ -125,7 +138,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 tokens[position] === "+" ||
                 tokens[position] === "-"
             ) {
-
                 const operator = tokens[position++];
                 const right = parseMultiplicative();
 
@@ -145,20 +157,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 tokens[position] === "*" ||
                 tokens[position] === "/"
             ) {
-
                 const operator = tokens[position++];
                 const right = parseUnary();
 
                 if (operator === "/") {
-
                     if (right === 0) {
                         throw new Error("Cannot divide by zero");
                     }
 
                     value /= right;
-
                 } else {
-
                     value *= right;
                 }
             }
@@ -186,11 +194,8 @@ document.addEventListener("DOMContentLoaded", () => {
             let value = parsePrimary();
 
             if (tokens[position] === "^") {
-
                 position++;
-
                 const exponent = parseUnary();
-
                 value = Math.pow(value, exponent);
             }
 
@@ -205,7 +210,6 @@ document.addEventListener("DOMContentLoaded", () => {
             if (token === "(") {
 
                 position++;
-
                 value = parseExpression();
 
                 if (tokens[position] !== ")") {
@@ -229,11 +233,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const name = token.toLowerCase();
 
                 if (name === "pi") {
-
                     value = Math.PI;
 
                 } else if (name === "e") {
-
                     value = Math.E;
 
                 } else {
@@ -256,7 +258,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
             } else {
-
                 throw new Error("Invalid number");
             }
 
@@ -302,35 +303,27 @@ document.addEventListener("DOMContentLoaded", () => {
                 return Math.cos(angle);
 
             case "tan":
-
                 if (Math.abs(Math.cos(angle)) < 1e-12) {
                     throw new Error("Undefined tangent");
                 }
-
                 return Math.tan(angle);
 
             case "log":
-
                 if (value <= 0) {
                     throw new Error("Invalid logarithm");
                 }
-
                 return Math.log10(value);
 
             case "ln":
-
                 if (value <= 0) {
                     throw new Error("Invalid logarithm");
                 }
-
                 return Math.log(value);
 
             case "sqrt":
-
                 if (value < 0) {
                     throw new Error("Invalid square root");
                 }
-
                 return Math.sqrt(value);
 
             default:
@@ -366,11 +359,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!display) return;
 
-            const length = display.textContent.length;
-
-            display.style.fontSize = length > 12
-                ? "clamp(28px, 7vw, 45px)"
-                : "";
+            display.style.fontSize =
+                display.textContent.length > 12
+                    ? "clamp(28px, 7vw, 45px)"
+                    : "";
         });
     }
 
@@ -381,15 +373,13 @@ document.addEventListener("DOMContentLoaded", () => {
     function getHistory() {
 
         try {
-
             const history = JSON.parse(
-                localStorage.getItem(HISTORY_KEY)
+                localStorage.getItem(HISTORY_KEY) || "[]"
             );
 
             return Array.isArray(history) ? history : [];
 
-        } catch {
-
+        } catch (error) {
             return [];
         }
     }
@@ -406,17 +396,10 @@ document.addEventListener("DOMContentLoaded", () => {
             type: type || (scientificMode ? "Scientific" : "Basic")
         });
 
-        try {
-
-            localStorage.setItem(
-                HISTORY_KEY,
-                JSON.stringify(history.slice(0, 500))
-            );
-
-        } catch (error) {
-
-            console.error("History storage error:", error);
-        }
+        writeStorage(
+            HISTORY_KEY,
+            JSON.stringify(history.slice(0, 500))
+        );
     }
 
     // ==========================================
@@ -430,8 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
 
             const AudioContextClass =
-                window.AudioContext ||
-                window.webkitAudioContext;
+                window.AudioContext || window.webkitAudioContext;
 
             if (!AudioContextClass) return;
 
@@ -453,7 +435,7 @@ document.addEventListener("DOMContentLoaded", () => {
             oscillator.onended = () => audio.close();
 
         } catch (error) {
-            // Audio is optional.
+            // Sound is optional.
         }
     }
 
@@ -463,10 +445,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function vibrate() {
 
-        if (
-            vibrationEnabled &&
-            navigator.vibrate
-        ) {
+        if (vibrationEnabled && navigator.vibrate) {
             navigator.vibrate(15);
         }
     }
@@ -477,7 +456,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // ==========================================
-    // BASIC CALCULATOR ACTIONS
+    // BASIC CALCULATOR
     // ==========================================
 
     function clearCalculator() {
@@ -507,10 +486,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (justCalculated) {
 
-            if (
-                !operators.includes(value) &&
-                value !== "%"
-            ) {
+            if (!operators.includes(value) && value !== "%") {
                 expression = "";
                 result = "0";
             }
@@ -547,10 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (value === "%") {
 
-            if (
-                !expression ||
-                /[+\-*/^%]$/.test(expression)
-            ) {
+            if (!expression || /[+\-*/^%]$/.test(expression)) {
                 return;
             }
         }
@@ -624,7 +597,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             expression = String(answer);
             result = formatted;
-
             justCalculated = true;
 
             updateDisplay();
@@ -684,21 +656,17 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // BASIC BUTTON EVENTS
-
     if (buttons) {
 
         buttons.addEventListener("click", (event) => {
 
             const button = event.target.closest("button");
 
-            if (!button) return;
-
-            handleButton(button);
+            if (button) {
+                handleButton(button);
+            }
         });
     }
-
-    // SCIENTIFIC BUTTON EVENTS
 
     if (scientificButtons) {
 
@@ -706,14 +674,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const button = event.target.closest("button");
 
-            if (!button) return;
-
-            handleButton(button);
+            if (button) {
+                handleButton(button);
+            }
         });
     }
 
     // ==========================================
-    // DEG / RAD MODE
+    // DEG / RAD
     // ==========================================
 
     function updateAngleMode() {
@@ -730,11 +698,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
             buttonFeedback();
 
-            angleMode = angleMode === "DEG"
-                ? "RAD"
-                : "DEG";
+            angleMode = angleMode === "DEG" ? "RAD" : "DEG";
 
-            localStorage.setItem(ANGLE_KEY, angleMode);
+            writeStorage(ANGLE_KEY, angleMode);
 
             updateAngleMode();
         });
@@ -747,7 +713,6 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     const MAX_TIME_ROWS = 100;
-
     let lastTimeCalculation = null;
 
     function padTime(number) {
@@ -763,9 +728,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const minutes = absoluteMinutes % 60;
 
         return (negative ? "-" : "") +
-            padTime(hours) +
-            ":" +
-            padTime(minutes);
+            padTime(hours) + ":" + padTime(minutes);
     }
 
     function getTimeDescription(totalMinutes) {
@@ -778,23 +741,18 @@ document.addEventListener("DOMContentLoaded", () => {
         const parts = [];
 
         if (hours > 0) {
-            parts.push(
-                hours + (hours === 1 ? " hour" : " hours")
-            );
+            parts.push(hours + (hours === 1 ? " hour" : " hours"));
         }
 
         if (minutes > 0) {
-            parts.push(
-                minutes + (minutes === 1 ? " minute" : " minutes")
-            );
+            parts.push(minutes + (minutes === 1 ? " minute" : " minutes"));
         }
 
         if (parts.length === 0) {
             return "0 minutes";
         }
 
-        return (totalMinutes < 0 ? "Minus " : "") +
-            parts.join(" and ");
+        return (totalMinutes < 0 ? "Minus " : "") + parts.join(" and ");
     }
 
     function getTimeRowsData() {
@@ -829,21 +787,13 @@ document.addEventListener("DOMContentLoaded", () => {
             const hoursText = hoursInput.value.trim();
             const minutesText = minutesInput.value.trim();
 
-            const hours = hoursText === ""
-                ? 0
-                : Number(hoursText);
+            const hours = hoursText === "" ? 0 : Number(hoursText);
+            const minutes = minutesText === "" ? 0 : Number(minutesText);
 
-            const minutes = minutesText === ""
-                ? 0
-                : Number(minutesText);
-
-            if (
-                !Number.isSafeInteger(hours) ||
-                hours < 0
-            ) {
+            if (!Number.isSafeInteger(hours) || hours < 0) {
                 return {
                     valid: false,
-                    message: `Entry ${index + 1}: Enter valid hours.`
+                    message: "Entry " + (index + 1) + ": Enter valid hours."
                 };
             }
 
@@ -854,7 +804,8 @@ document.addEventListener("DOMContentLoaded", () => {
             ) {
                 return {
                     valid: false,
-                    message: `Entry ${index + 1}: Minutes must be between 0 and 59.`
+                    message: "Entry " + (index + 1) +
+                        ": Minutes must be between 0 and 59."
                 };
             }
 
@@ -863,7 +814,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!Number.isSafeInteger(total)) {
                 return {
                     valid: false,
-                    message: `Entry ${index + 1}: Time value is too large.`
+                    message: "Entry " + (index + 1) + ": Time value is too large."
                 };
             }
 
@@ -872,7 +823,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return {
             valid: true,
-            values
+            values: values
         };
     }
 
@@ -903,11 +854,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateTimeCalculation() {
 
-        if (
-            !timeRows ||
-            !timeResult ||
-            !timeOperation
-        ) {
+        if (!timeRows || !timeResult || !timeOperation) {
             return;
         }
 
@@ -926,7 +873,6 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             lastTimeCalculation = null;
-
             return;
         }
 
@@ -963,7 +909,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             timeResult.textContent = "--:--";
             lastTimeCalculation = null;
-
             return;
         }
 
@@ -985,7 +930,7 @@ document.addEventListener("DOMContentLoaded", () => {
         lastTimeCalculation = {
             expression: expressionText,
             result: formatted,
-            totalMinutes,
+            totalMinutes: totalMinutes,
             type: "Time"
         };
     }
@@ -993,44 +938,63 @@ document.addEventListener("DOMContentLoaded", () => {
     function createTimeRow(hours = 0, minutes = 0) {
 
         const row = document.createElement("div");
-
         row.className = "time-row";
 
-        row.innerHTML = `
-            <span class="time-row-number"></span>
+        const number = document.createElement("span");
+        number.className = "time-row-number";
 
-            <div class="time-input-group">
-                <label>Hours</label>
-                <input
-                    type="number"
-                    class="time-hours"
-                    min="0"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="00"
-                    value="${hours}">
-            </div>
+        const hoursGroup = document.createElement("div");
+        hoursGroup.className = "time-input-group";
 
-            <span class="time-colon">:</span>
+        const hoursLabel = document.createElement("label");
+        hoursLabel.textContent = "Hours";
 
-            <div class="time-input-group">
-                <label>Minutes</label>
-                <input
-                    type="number"
-                    class="time-minutes"
-                    min="0"
-                    max="59"
-                    step="1"
-                    inputmode="numeric"
-                    placeholder="00"
-                    value="${minutes}">
-            </div>
+        const hoursInput = document.createElement("input");
+        hoursInput.type = "number";
+        hoursInput.className = "time-hours";
+        hoursInput.min = "0";
+        hoursInput.step = "1";
+        hoursInput.inputMode = "numeric";
+        hoursInput.placeholder = "00";
+        hoursInput.value = hours;
 
-            <button
-                class="remove-time-row"
-                type="button"
-                aria-label="Remove time">×</button>
-        `;
+        hoursGroup.appendChild(hoursLabel);
+        hoursGroup.appendChild(hoursInput);
+
+        const colon = document.createElement("span");
+        colon.className = "time-colon";
+        colon.textContent = ":";
+
+        const minutesGroup = document.createElement("div");
+        minutesGroup.className = "time-input-group";
+
+        const minutesLabel = document.createElement("label");
+        minutesLabel.textContent = "Minutes";
+
+        const minutesInput = document.createElement("input");
+        minutesInput.type = "number";
+        minutesInput.className = "time-minutes";
+        minutesInput.min = "0";
+        minutesInput.max = "59";
+        minutesInput.step = "1";
+        minutesInput.inputMode = "numeric";
+        minutesInput.placeholder = "00";
+        minutesInput.value = minutes;
+
+        minutesGroup.appendChild(minutesLabel);
+        minutesGroup.appendChild(minutesInput);
+
+        const removeButton = document.createElement("button");
+        removeButton.className = "remove-time-row";
+        removeButton.type = "button";
+        removeButton.setAttribute("aria-label", "Remove time");
+        removeButton.textContent = "×";
+
+        row.appendChild(number);
+        row.appendChild(hoursGroup);
+        row.appendChild(colon);
+        row.appendChild(minutesGroup);
+        row.appendChild(removeButton);
 
         return row;
     }
@@ -1100,8 +1064,6 @@ document.addEventListener("DOMContentLoaded", () => {
             updateTimeCalculation();
         });
 
-        // AUTOMATIC CALCULATION
-
         timeRows.addEventListener("input", (event) => {
 
             if (
@@ -1120,20 +1082,16 @@ document.addEventListener("DOMContentLoaded", () => {
     if (timeOperation) {
 
         timeOperation.addEventListener("change", () => {
-
             buttonFeedback();
             updateTimeCalculation();
         });
     }
 
-    // ==========================================
     // COPY RESULT
-    // ==========================================
 
     async function copyText(text) {
 
         if (navigator.clipboard && window.isSecureContext) {
-
             await navigator.clipboard.writeText(text);
             return true;
         }
@@ -1145,7 +1103,6 @@ document.addEventListener("DOMContentLoaded", () => {
         textarea.style.opacity = "0";
 
         document.body.appendChild(textarea);
-
         textarea.select();
 
         const copied = document.execCommand("copy");
@@ -1164,7 +1121,6 @@ document.addEventListener("DOMContentLoaded", () => {
         copyTimeResultButton.addEventListener("click", async () => {
 
             buttonFeedback();
-
             updateTimeCalculation();
 
             if (!lastTimeCalculation) return;
@@ -1197,9 +1153,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // ==========================================
     // CLEAR TIME CALCULATOR
-    // ==========================================
 
     if (clearTimeCalculatorButton && timeRows) {
 
@@ -1208,7 +1162,6 @@ document.addEventListener("DOMContentLoaded", () => {
             buttonFeedback();
 
             timeRows.innerHTML = "";
-
             timeRows.appendChild(createTimeRow());
 
             if (timeOperation) {
@@ -1230,7 +1183,7 @@ document.addEventListener("DOMContentLoaded", () => {
     updateTimeCalculation();
 
     // ==========================================
-    // KEYBOARD
+    // KEYBOARD SUPPORT
     // ==========================================
 
     document.addEventListener("keydown", (event) => {
@@ -1249,11 +1202,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        if (
-            event.ctrlKey ||
-            event.altKey ||
-            event.metaKey
-        ) {
+        if (event.ctrlKey || event.altKey || event.metaKey) {
             return;
         }
 
@@ -1267,10 +1216,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             addValue(event.key);
 
-        } else if (
-            event.key === "Enter" ||
-            event.key === "="
-        ) {
+        } else if (event.key === "Enter" || event.key === "=") {
 
             event.preventDefault();
             calculate();
@@ -1314,10 +1260,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function applyTheme(theme) {
 
-        document.body.classList.toggle(
-            "dark",
-            theme === "dark"
-        );
+        document.body.classList.toggle("dark", theme === "dark");
 
         if (themeButton) {
             themeButton.textContent =
@@ -1325,8 +1268,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    const savedTheme =
-        localStorage.getItem(THEME_KEY) || "dark";
+    const savedTheme = readStorage(THEME_KEY, "dark");
 
     applyTheme(savedTheme);
 
@@ -1339,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ? "light"
                     : "dark";
 
-            localStorage.setItem(THEME_KEY, newTheme);
+            writeStorage(THEME_KEY, newTheme);
             applyTheme(newTheme);
         });
     }
@@ -1356,10 +1298,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             soundEnabled = Boolean(enabled);
 
-            localStorage.setItem(
-                SOUND_KEY,
-                String(soundEnabled)
-            );
+            writeStorage(SOUND_KEY, String(soundEnabled));
         },
 
         getVibration: () => vibrationEnabled,
@@ -1368,10 +1307,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             vibrationEnabled = Boolean(enabled);
 
-            localStorage.setItem(
-                VIBRATION_KEY,
-                String(vibrationEnabled)
-            );
+            writeStorage(VIBRATION_KEY, String(vibrationEnabled));
         },
 
         getHistory: getHistory,
@@ -1390,7 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             angleMode = mode;
 
-            localStorage.setItem(ANGLE_KEY, angleMode);
+            writeStorage(ANGLE_KEY, angleMode);
             updateAngleMode();
         }
     };
@@ -1414,8 +1350,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const page = item.dataset.page;
 
             if (pageTitle) {
-                pageTitle.textContent =
-                    item.textContent.trim();
+                pageTitle.textContent = item.textContent.trim();
             }
 
             scientificMode = page === "scientific";
@@ -1447,6 +1382,8 @@ document.addEventListener("DOMContentLoaded", () => {
     // ==========================================
 
     updateDisplay();
+
+    console.log("MATHIX Calculator initialized successfully.");
 
 });
 ```
