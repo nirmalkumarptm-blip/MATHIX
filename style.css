@@ -1,0 +1,368 @@
+:root {
+    --primary: #2563eb;
+    --primary-light: #eff6ff;
+    --background: #f5f7fb;
+    --surface: #ffffff;
+    --text: #172033;
+    --muted: #718096;
+    --border: #e5eaf2;
+    --operator: #eaf1ff;
+    --success: #16a34a;
+    --sidebar: #ffffff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+    border: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+
+#sidebar {
+    width: 255px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 10px;
+    margin-bottom: 35px;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.brand img {
+    width: 43px;
+    height: 43px;
+    object-fit: contain;
+}
+
+#navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow-y: auto;
+}
+
+.nav-item {
+    text-align: left;
+    background: transparent;
+    color: var(--muted);
+    padding: 13px 15px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.nav-item:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.nav-item.active {
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+/* MAIN CONTENT */
+
+#main-content {
+    flex: 1;
+    min-width: 0;
+    margin-left: 255px;
+}
+
+#topbar {
+    height: 85px;
+    padding: 0 35px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+}
+
+.page-heading h2 {
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.page-heading p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#menuButton,
+#themeButton {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 21px;
+}
+
+#menuButton {
+    display: none;
+}
+
+#content {
+    padding: 35px;
+}
+
+/* WELCOME */
+
+.welcome-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.welcome-section h1 {
+    font-size: 27px;
+    margin-bottom: 9px;
+}
+
+.welcome-section p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* CALCULATOR */
+
+.calculator-container {
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 25px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    box-shadow: 0 10px 35px rgba(20, 35, 70, 0.05);
+}
+
+.calculator-display {
+    min-height: 130px;
+    padding: 20px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    gap: 12px;
+    overflow: hidden;
+}
+
+#expression {
+    color: var(--muted);
+    font-size: 17px;
+    overflow-wrap: anywhere;
+    text-align: right;
+}
+
+#result {
+    font-size: clamp(32px, 7vw, 45px);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+    text-align: right;
+    max-width: 100%;
+}
+
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.calculator-buttons button {
+    height: 65px;
+    border-radius: 17px;
+    background: #f1f3f7;
+    color: var(--text);
+    font-size: 21px;
+    font-weight: 650;
+    transition: transform 0.15s, background 0.15s;
+}
+
+.calculator-buttons button:hover {
+    background: #e5eaf3;
+}
+
+.calculator-buttons button:active {
+    transform: scale(0.94);
+}
+
+.calculator-buttons button:nth-child(4n) {
+    background: var(--operator);
+    color: var(--primary);
+}
+
+.calculator-buttons button[data-action="clear"],
+.calculator-buttons button[data-action="delete"] {
+    color: #dc4545;
+    background: #fff0f0;
+}
+
+.calculator-buttons button[data-action="calculate"] {
+    background: var(--primary);
+    color: white;
+}
+
+/* DARK THEME */
+
+body.dark {
+    --background: #111827;
+    --surface: #1f2937;
+    --text: #f8fafc;
+    --muted: #9ca3af;
+    --border: #374151;
+    --operator: #263b61;
+    --sidebar: #1f2937;
+    --primary-light: #253b60;
+}
+
+body.dark .calculator-buttons button {
+    background: #374151;
+    color: #f8fafc;
+}
+
+body.dark .calculator-buttons button:nth-child(4n) {
+    background: var(--operator);
+    color: #93c5fd;
+}
+
+body.dark .calculator-buttons button[data-action="calculate"] {
+    background: var(--primary);
+    color: white;
+}
+
+body.dark .calculator-buttons button[data-action="clear"],
+body.dark .calculator-buttons button[data-action="delete"] {
+    background: #482b35;
+    color: #fca5a5;
+}
+
+/* MOBILE */
+
+@media (max-width: 768px) {
+
+    #sidebar {
+        transform: translateX(-100%);
+        box-shadow: none;
+    }
+
+    #sidebar.open {
+        transform: translateX(0);
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
+    }
+
+    #main-content {
+        margin-left: 0;
+    }
+
+    #menuButton {
+        display: block;
+    }
+
+    #topbar {
+        height: 72px;
+        padding: 0 16px;
+        gap: 12px;
+    }
+
+    .page-heading {
+        flex: 1;
+    }
+
+    .page-heading h2 {
+        font-size: 18px;
+    }
+
+    #content {
+        padding: 18px 13px;
+    }
+
+    .welcome-section {
+        padding: 23px 18px;
+        margin-bottom: 20px;
+    }
+
+    .welcome-section h1 {
+        font-size: 22px;
+    }
+
+    .calculator-container {
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .calculator-buttons {
+        gap: 9px;
+    }
+
+    .calculator-buttons button {
+        height: 60px;
+        border-radius: 15px;
+        font-size: 19px;
+    }
+}
+
+@media (max-width: 360px) {
+
+    .calculator-buttons {
+        gap: 7px;
+    }
+
+    .calculator-buttons button {
+        height: 54px;
+        font-size: 17px;
+    }
+}
