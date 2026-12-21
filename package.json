@@ -1,0 +1,17 @@
+
+{
+  "name": "mathix-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MATHIX Offline Smart Calculator",
+  "scripts": {
+    "build": "echo MATHIX Android build"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/android": "^7.4.3"
+  }
+}
