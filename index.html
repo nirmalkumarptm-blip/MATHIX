@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,163 +16,317 @@
 </head>
 
 <body class="dark">
-    <div id="app">
+<div id="app">
 
-        <aside id="sidebar">
-            <div class="brand">
-                <img src="./assets/images/logo.png" alt="MATHIX Logo">
-                <span>MATHIX</span>
+    <aside id="sidebar">
+        <div class="brand">
+            <img src="./assets/images/logo.png" alt="MATHIX Logo">
+            <span>MATHIX</span>
+        </div>
+
+        <nav id="navigation">
+            <button class="nav-item" data-page="home">Home</button>
+            <button class="nav-item active" data-page="basic">Basic Calculator</button>
+            <button class="nav-item" data-page="scientific">Scientific Calculator</button>
+            <button class="nav-item" data-page="time">Time Calculator</button>
+            <button class="nav-item" data-page="date">Date Calculator</button>
+            <button class="nav-item" data-page="converter">Unit Converter</button>
+            <button class="nav-item" data-page="percentage">Percentage Calculator</button>
+            <button class="nav-item" data-page="age">Age Calculator</button>
+            <button class="nav-item" data-page="history">History</button>
+            <button class="nav-item" data-page="settings">Settings</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span>MATHIX v1.0</span>
+            <span>Calculate Everything</span>
+        </div>
+    </aside>
+
+    <main id="main-content">
+
+        <header id="topbar">
+            <button id="menuButton" aria-label="Toggle menu">☰</button>
+
+            <div class="page-heading">
+                <h2 id="pageTitle">Basic Calculator</h2>
+                <p id="currentDate"></p>
             </div>
 
-            <nav id="navigation">
-                <button class="nav-item active" data-page="home">Home</button>
-                <button class="nav-item" data-page="basic">Basic Calculator</button>
-                <button class="nav-item" data-page="scientific">Scientific Calculator</button>
-                <button class="nav-item" data-page="time">Time Calculator</button>
-                <button class="nav-item" data-page="date">Date Calculator</button>
-                <button class="nav-item" data-page="converter">Unit Converter</button>
-                <button class="nav-item" data-page="percentage">Percentage Calculator</button>
-                <button class="nav-item" data-page="age">Age Calculator</button>
-                <button class="nav-item" data-page="history">History</button>
-                <button class="nav-item" data-page="settings">Settings</button>
-            </nav>
+            <button id="themeButton" aria-label="Toggle theme">◐</button>
+        </header>
 
-            <div class="sidebar-footer">
-                <span>MATHIX v1.0</span>
-                <span>Calculate Everything</span>
+        <section id="content">
+
+            <!-- BASIC CALCULATOR -->
+            <div id="calculatorPage">
+                <div class="calculator-container">
+
+                    <div class="calculator-display">
+                        <div id="expression">0</div>
+                        <div id="result">0</div>
+                    </div>
+
+                    <div id="calculatorButtons" class="calculator-buttons">
+                        <button data-action="clear">AC</button>
+                        <button data-action="delete">DEL</button>
+                        <button data-value="%">%</button>
+                        <button data-value="/">÷</button>
+
+                        <button data-value="7">7</button>
+                        <button data-value="8">8</button>
+                        <button data-value="9">9</button>
+                        <button data-value="*">×</button>
+
+                        <button data-value="4">4</button>
+                        <button data-value="5">5</button>
+                        <button data-value="6">6</button>
+                        <button data-value="-">−</button>
+
+                        <button data-value="1">1</button>
+                        <button data-value="2">2</button>
+                        <button data-value="3">3</button>
+                        <button data-value="+">+</button>
+
+                        <button data-action="sign">+/−</button>
+                        <button data-value="0">0</button>
+                        <button data-value=".">.</button>
+                        <button data-action="calculate">=</button>
+                    </div>
+                </div>
             </div>
-        </aside>
 
-        <main id="main-content">
+            <!-- SCIENTIFIC CALCULATOR -->
+            <div id="scientificPage" hidden>
+                <div class="calculator-container scientific-container">
 
-            <header id="topbar">
-                <button id="menuButton" aria-label="Toggle menu">☰</button>
+                    <div class="scientific-toolbar">
+                        <span>ANGLE MODE</span>
+                        <button id="angleButton" data-mode="DEG">DEG</button>
+                    </div>
 
-                <div class="page-heading">
-                    <h2 id="pageTitle">Basic Calculator</h2>
-                    <p id="currentDate"></p>
-                </div>
+                    <div class="calculator-display scientific-display">
+                        <div id="scientificExpression">0</div>
+                        <div id="scientificResult">0</div>
+                    </div>
 
-                <button id="themeButton" aria-label="Toggle theme">◐</button>
-            </header>
+                    <div id="scientificButtons" class="scientific-buttons">
 
-            <section id="content">
+                        <button data-action="clear">AC</button>
+                        <button data-action="delete">DEL</button>
+                        <button data-value="(">(</button>
+                        <button data-value=")">)</button>
+                        <button data-value="/">÷</button>
 
-                <!-- BASIC CALCULATOR -->
-                <div id="calculatorPage">
-                    <div class="calculator-container">
+                        <button data-function="sin">sin</button>
+                        <button data-function="cos">cos</button>
+                        <button data-function="tan">tan</button>
+                        <button data-value="^">xʸ</button>
+                        <button data-value="*">×</button>
 
-                        <div class="calculator-display">
-                            <div id="expression">0</div>
-                            <div id="result">0</div>
-                        </div>
+                        <button data-function="log">log</button>
+                        <button data-function="ln">ln</button>
+                        <button data-function="sqrt">√</button>
+                        <button data-action="square">x²</button>
+                        <button data-value="-">−</button>
 
-                        <div id="calculatorButtons" class="calculator-buttons">
-                            <button data-action="clear">AC</button>
-                            <button data-action="delete">DEL</button>
-                            <button data-value="%">%</button>
-                            <button data-value="/">÷</button>
+                        <button data-value="pi">π</button>
+                        <button data-value="e">e</button>
+                        <button data-value="%">%</button>
+                        <button data-action="sign">+/−</button>
+                        <button data-value="+">+</button>
 
-                            <button data-value="7">7</button>
-                            <button data-value="8">8</button>
-                            <button data-value="9">9</button>
-                            <button data-value="*">×</button>
+                        <button data-value="7">7</button>
+                        <button data-value="8">8</button>
+                        <button data-value="9">9</button>
+                        <button data-value=".">.</button>
+                        <button data-action="calculate">=</button>
 
-                            <button data-value="4">4</button>
-                            <button data-value="5">5</button>
-                            <button data-value="6">6</button>
-                            <button data-value="-">−</button>
+                        <button data-value="4">4</button>
+                        <button data-value="5">5</button>
+                        <button data-value="6">6</button>
+                        <button data-value="1">1</button>
+                        <button data-value="2">2</button>
 
-                            <button data-value="1">1</button>
-                            <button data-value="2">2</button>
-                            <button data-value="3">3</button>
-                            <button data-value="+">+</button>
-
-                            <button data-action="sign">+/−</button>
-                            <button data-value="0">0</button>
-                            <button data-value=".">.</button>
-                            <button data-action="calculate">=</button>
-                        </div>
+                        <button data-value="3">3</button>
+                        <button data-value="0">0</button>
                     </div>
                 </div>
+            </div>
 
-                <!-- SCIENTIFIC CALCULATOR -->
-                <div id="scientificPage" hidden>
-                    <div class="calculator-container scientific-container">
+            <!-- TIME CALCULATOR -->
+            <div id="timePage" hidden>
 
-                        <div class="scientific-toolbar">
-                            <span>ANGLE MODE</span>
-                            <button id="angleButton" data-mode="DEG">DEG</button>
+                <div class="time-calculator">
+
+                    <div class="time-intro">
+                        <h2>Time Calculator</h2>
+                        <p>Add or subtract multiple time values accurately.</p>
+                    </div>
+
+                    <div class="time-mode-section">
+                        <label for="timeOperation">Calculation Mode</label>
+
+                        <select id="timeOperation">
+                            <option value="add">Add Time (+)</option>
+                            <option value="subtract">Subtract Time (−)</option>
+                        </select>
+                    </div>
+
+                    <div class="time-entries-header">
+                        <h3>Time Entries</h3>
+                        <button id="addTimeRow" type="button">+ Add Time</button>
+                    </div>
+
+                    <div id="timeRows">
+
+                        <div class="time-row">
+                            <span class="time-row-number">1</span>
+
+                            <div class="time-input-group">
+                                <label>Hours</label>
+                                <input
+                                    type="number"
+                                    class="time-hours"
+                                    min="0"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="0">
+                            </div>
+
+                            <span class="time-colon">:</span>
+
+                            <div class="time-input-group">
+                                <label>Minutes</label>
+                                <input
+                                    type="number"
+                                    class="time-minutes"
+                                    min="0"
+                                    max="59"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="30">
+                            </div>
+
+                            <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
                         </div>
 
-                        <div class="calculator-display scientific-display">
-                            <div id="scientificExpression">0</div>
-                            <div id="scientificResult">0</div>
+                        <div class="time-row">
+                            <span class="time-row-number">2</span>
+
+                            <div class="time-input-group">
+                                <label>Hours</label>
+                                <input
+                                    type="number"
+                                    class="time-hours"
+                                    min="0"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="1">
+                            </div>
+
+                            <span class="time-colon">:</span>
+
+                            <div class="time-input-group">
+                                <label>Minutes</label>
+                                <input
+                                    type="number"
+                                    class="time-minutes"
+                                    min="0"
+                                    max="59"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="0">
+                            </div>
+
+                            <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
                         </div>
 
-                        <div id="scientificButtons" class="scientific-buttons">
+                        <div class="time-row">
+                            <span class="time-row-number">3</span>
 
-                            <button data-action="clear">AC</button>
-                            <button data-action="delete">DEL</button>
-                            <button data-value="(">(</button>
-                            <button data-value=")">)</button>
-                            <button data-value="/">÷</button>
+                            <div class="time-input-group">
+                                <label>Hours</label>
+                                <input
+                                    type="number"
+                                    class="time-hours"
+                                    min="0"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="2">
+                            </div>
 
-                            <button data-function="sin">sin</button>
-                            <button data-function="cos">cos</button>
-                            <button data-function="tan">tan</button>
-                            <button data-value="^">xʸ</button>
-                            <button data-value="*">×</button>
+                            <span class="time-colon">:</span>
 
-                            <button data-function="log">log</button>
-                            <button data-function="ln">ln</button>
-                            <button data-function="sqrt">√</button>
-                            <button data-action="square">x²</button>
-                            <button data-value="-">−</button>
+                            <div class="time-input-group">
+                                <label>Minutes</label>
+                                <input
+                                    type="number"
+                                    class="time-minutes"
+                                    min="0"
+                                    max="59"
+                                    step="1"
+                                    inputmode="numeric"
+                                    placeholder="00"
+                                    value="10">
+                            </div>
 
-                            <button data-value="pi">π</button>
-                            <button data-value="e">e</button>
-                            <button data-value="%">%</button>
-                            <button data-action="sign">+/−</button>
-                            <button data-value="+">+</button>
-
-                            <button data-value="7">7</button>
-                            <button data-value="8">8</button>
-                            <button data-value="9">9</button>
-                            <button data-value=".">.</button>
-                            <button data-action="calculate">=</button>
-
-                            <button data-value="4">4</button>
-                            <button data-value="5">5</button>
-                            <button data-value="6">6</button>
-                            <button data-value="1">1</button>
-                            <button data-value="2">2</button>
-
-                            <button data-value="3">3</button>
-                            <button data-value="0">0</button>
+                            <button class="remove-time-row" type="button" aria-label="Remove time">×</button>
                         </div>
 
                     </div>
+
+                    <div class="time-result-card">
+
+                        <span class="time-result-label">TOTAL TIME</span>
+
+                        <div id="timeResult">03:40</div>
+
+                        <p id="timeResultDetails">3 hours and 40 minutes</p>
+
+                        <div class="time-result-actions">
+                            <button id="copyTimeResult" type="button">Copy Result</button>
+                            <button id="clearTimeCalculator" type="button">Clear All</button>
+                        </div>
+
+                    </div>
+
+                    <p id="timeError" class="time-error" aria-live="polite"></p>
+
+                    <div class="time-info">
+                        <h3>How it works</h3>
+                        <p>Enter hours and minutes separately. Minutes must be between 0 and 59. The total updates automatically whenever you change an entry.</p>
+                    </div>
+
                 </div>
 
-            </section>
-        </main>
-    </div>
+            </div>
 
-    <script src="./script.js"></script>
+        </section>
+    </main>
+</div>
 
-    <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", () => {
-                navigator.serviceWorker.register("./service-worker.js")
-                    .then((registration) => {
-                        console.log("MATHIX Offline Support Activated", registration.scope);
-                    })
-                    .catch((error) => {
-                        console.error("MATHIX Service Worker Error:", error);
-                    });
-            });
-        }
-    </script>
+<script src="./script.js"></script>
+
+<script>
+    if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+            navigator.serviceWorker.register("./service-worker.js")
+                .then((registration) => {
+                    console.log("MATHIX Offline Support Activated", registration.scope);
+                })
+                .catch((error) => {
+                    console.error("MATHIX Service Worker Error:", error);
+                });
+        });
+    }
+</script>
+
 </body>
 </html>
+```
