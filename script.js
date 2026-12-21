@@ -1,7 +1,10 @@
-
+```javascript
 document.addEventListener("DOMContentLoaded", () => {
 
+    // ==========================================
     // ELEMENTS
+    // ==========================================
+
     const sidebar = document.getElementById("sidebar");
     const menuButton = document.getElementById("menuButton");
     const themeButton = document.getElementById("themeButton");
@@ -17,19 +20,36 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const calculatorPage = document.getElementById("calculatorPage");
     const scientificPage = document.getElementById("scientificPage");
+    const timePage = document.getElementById("timePage");
 
     const angleButton = document.getElementById("angleButton");
     const pageTitle = document.getElementById("pageTitle");
     const currentDate = document.getElementById("currentDate");
 
+    // TIME ELEMENTS
+    const timeRows = document.getElementById("timeRows");
+    const timeOperation = document.getElementById("timeOperation");
+    const addTimeRowButton = document.getElementById("addTimeRow");
+    const timeResult = document.getElementById("timeResult");
+    const timeResultDetails = document.getElementById("timeResultDetails");
+    const copyTimeResultButton = document.getElementById("copyTimeResult");
+    const clearTimeCalculatorButton = document.getElementById("clearTimeCalculator");
+    const timeError = document.getElementById("timeError");
+
+    // ==========================================
     // STORAGE
+    // ==========================================
+
     const HISTORY_KEY = "mathix_calculation_history";
     const THEME_KEY = "mathix_theme";
     const SOUND_KEY = "mathix_sound";
     const VIBRATION_KEY = "mathix_vibration";
     const ANGLE_KEY = "mathix_angle_mode";
 
+    // ==========================================
     // STATE
+    // ==========================================
+
     let expression = "";
     let result = "0";
     let justCalculated = false;
@@ -44,7 +64,10 @@ document.addEventListener("DOMContentLoaded", () => {
     let vibrationEnabled =
         localStorage.getItem(VIBRATION_KEY) !== "false";
 
+    // ==========================================
     // DATE
+    // ==========================================
+
     if (currentDate) {
         currentDate.textContent = new Date().toLocaleDateString(
             "en-IN",
@@ -57,7 +80,10 @@ document.addEventListener("DOMContentLoaded", () => {
         );
     }
 
+    // ==========================================
     // NUMBER FORMAT
+    // ==========================================
+
     function formatNumber(number) {
 
         if (!Number.isFinite(number)) {
@@ -69,7 +95,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // SAFE SCIENTIFIC EXPRESSION PARSER
+    // ==========================================
+
     function calculateExpression(input) {
 
         const cleanInput = input.replace(/\s/g, "");
@@ -234,7 +263,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 throw new Error("Invalid number");
             }
 
-            // POSTFIX PERCENTAGE
             while (tokens[position] === "%") {
                 position++;
                 value /= 100;
@@ -256,7 +284,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return Number(answer.toPrecision(12));
     }
 
+    // ==========================================
     // SCIENTIFIC FUNCTIONS
+    // ==========================================
+
     function calculateFunction(name, value) {
 
         let angle = value;
@@ -310,7 +341,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ==========================================
     // DISPLAY
+    // ==========================================
+
     function updateDisplay() {
 
         const expressionText = expression || "0";
@@ -343,7 +377,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // HISTORY
+    // ==========================================
+
     function getHistory() {
 
         try {
@@ -358,7 +395,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function saveHistory(calculation, answer) {
+    function saveHistory(calculation, answer, type = null) {
 
         const history = getHistory();
 
@@ -367,7 +404,7 @@ document.addEventListener("DOMContentLoaded", () => {
             expression: calculation,
             result: answer,
             date: new Date().toLocaleString("en-IN"),
-            type: scientificMode ? "Scientific" : "Basic"
+            type: type || (scientificMode ? "Scientific" : "Basic")
         });
 
         try {
@@ -383,7 +420,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ==========================================
     // SOUND
+    // ==========================================
+
     function playSound() {
 
         if (!soundEnabled) return;
@@ -418,7 +458,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+    // ==========================================
     // VIBRATION
+    // ==========================================
+
     function vibrate() {
 
         if (
@@ -434,7 +477,10 @@ document.addEventListener("DOMContentLoaded", () => {
         vibrate();
     }
 
-    // CLEAR
+    // ==========================================
+    // BASIC CALCULATOR ACTIONS
+    // ==========================================
+
     function clearCalculator() {
 
         expression = "";
@@ -444,7 +490,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // DELETE
     function deleteLast() {
 
         if (justCalculated) {
@@ -457,7 +502,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // INPUT
     function addValue(value) {
 
         const operators = ["+", "-", "*", "/", "^"];
@@ -518,7 +562,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // SCIENTIFIC FUNCTION INPUT
     function addFunction(name) {
 
         if (justCalculated) {
@@ -533,7 +576,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // SQUARE
     function squareNumber() {
 
         if (!expression) return;
@@ -548,7 +590,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // SIGN
     function toggleSign() {
 
         if (!expression) return;
@@ -570,7 +611,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateDisplay();
     }
 
-    // CALCULATE
     function calculate() {
 
         if (!expression) return;
@@ -601,7 +641,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // COMMON BUTTON ACTIONS
+    // ==========================================
+    // BUTTON HANDLER
+    // ==========================================
+
     function handleButton(button) {
 
         const value = button.dataset.value;
@@ -643,6 +686,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // BASIC BUTTON EVENTS
+
     if (buttons) {
 
         buttons.addEventListener("click", (event) => {
@@ -656,6 +700,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // SCIENTIFIC BUTTON EVENTS
+
     if (scientificButtons) {
 
         scientificButtons.addEventListener("click", (event) => {
@@ -668,7 +713,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // DEG / RAD MODE
+    // ==========================================
+
     function updateAngleMode() {
 
         if (!angleButton) return;
@@ -695,8 +743,510 @@ document.addEventListener("DOMContentLoaded", () => {
 
     updateAngleMode();
 
+    // ==========================================
+    // TIME CALCULATOR
+    // ==========================================
+
+    const MAX_TIME_ROWS = 100;
+
+    let lastTimeCalculation = null;
+
+    function padTime(number) {
+        return String(number).padStart(2, "0");
+    }
+
+    function formatTime(totalMinutes) {
+
+        const negative = totalMinutes < 0;
+        const absoluteMinutes = Math.abs(totalMinutes);
+
+        const hours = Math.floor(absoluteMinutes / 60);
+        const minutes = absoluteMinutes % 60;
+
+        return (negative ? "-" : "") +
+            padTime(hours) +
+            ":" +
+            padTime(minutes);
+    }
+
+    function getTimeDescription(totalMinutes) {
+
+        const absoluteMinutes = Math.abs(totalMinutes);
+
+        const hours = Math.floor(absoluteMinutes / 60);
+        const minutes = absoluteMinutes % 60;
+
+        const parts = [];
+
+        if (hours > 0) {
+            parts.push(
+                hours + (hours === 1 ? " hour" : " hours")
+            );
+        }
+
+        if (minutes > 0) {
+            parts.push(
+                minutes + (minutes === 1 ? " minute" : " minutes")
+            );
+        }
+
+        if (parts.length === 0) {
+            return "0 minutes";
+        }
+
+        return (totalMinutes < 0 ? "Minus " : "") +
+            parts.join(" and ");
+    }
+
+    function getTimeRowsData() {
+
+        if (!timeRows) {
+            return {
+                valid: false,
+                message: "Time calculator unavailable."
+            };
+        }
+
+        const rows = timeRows.querySelectorAll(".time-row");
+
+        if (rows.length === 0) {
+            return {
+                valid: false,
+                message: "Add at least one time entry."
+            };
+        }
+
+        const values = [];
+
+        for (let index = 0; index < rows.length; index++) {
+
+            const row = rows[index];
+
+            const hoursInput = row.querySelector(".time-hours");
+            const minutesInput = row.querySelector(".time-minutes");
+
+            if (!hoursInput || !minutesInput) continue;
+
+            const hoursText = hoursInput.value.trim();
+            const minutesText = minutesInput.value.trim();
+
+            const hours = hoursText === ""
+                ? 0
+                : Number(hoursText);
+
+            const minutes = minutesText === ""
+                ? 0
+                : Number(minutesText);
+
+            if (
+                !Number.isSafeInteger(hours) ||
+                hours < 0
+            ) {
+                return {
+                    valid: false,
+                    message: `Entry ${index + 1}: Enter valid hours.`
+                };
+            }
+
+            if (
+                !Number.isInteger(minutes) ||
+                minutes < 0 ||
+                minutes > 59
+            ) {
+                return {
+                    valid: false,
+                    message: `Entry ${index + 1}: Minutes must be between 0 and 59.`
+                };
+            }
+
+            const total = hours * 60 + minutes;
+
+            if (!Number.isSafeInteger(total)) {
+                return {
+                    valid: false,
+                    message: `Entry ${index + 1}: Time value is too large.`
+                };
+            }
+
+            values.push(total);
+        }
+
+        return {
+            valid: true,
+            values
+        };
+    }
+
+    function updateTimeRowNumbers() {
+
+        if (!timeRows) return;
+
+        const rows = timeRows.querySelectorAll(".time-row");
+
+        rows.forEach((row, index) => {
+
+            const number = row.querySelector(".time-row-number");
+
+            if (number) {
+                number.textContent = index + 1;
+            }
+
+            const removeButton = row.querySelector(".remove-time-row");
+
+            if (removeButton) {
+                removeButton.disabled = rows.length <= 1;
+                removeButton.title = rows.length <= 1
+                    ? "At least one row is required"
+                    : "Remove this row";
+            }
+        });
+    }
+
+    function updateTimeCalculation() {
+
+        if (
+            !timeRows ||
+            !timeResult ||
+            !timeOperation
+        ) {
+            return;
+        }
+
+        const data = getTimeRowsData();
+
+        if (!data.valid) {
+
+            if (timeError) {
+                timeError.textContent = data.message;
+            }
+
+            timeResult.textContent = "--:--";
+
+            if (timeResultDetails) {
+                timeResultDetails.textContent = "Please check your entries.";
+            }
+
+            lastTimeCalculation = null;
+
+            return;
+        }
+
+        if (timeError) {
+            timeError.textContent = "";
+        }
+
+        const values = data.values;
+        const operation = timeOperation.value;
+
+        let totalMinutes = 0;
+
+        if (operation === "subtract") {
+
+            totalMinutes = values[0] || 0;
+
+            for (let index = 1; index < values.length; index++) {
+                totalMinutes -= values[index];
+            }
+
+        } else {
+
+            totalMinutes = values.reduce(
+                (sum, value) => sum + value,
+                0
+            );
+        }
+
+        if (!Number.isSafeInteger(totalMinutes)) {
+
+            if (timeError) {
+                timeError.textContent = "The total time is too large.";
+            }
+
+            timeResult.textContent = "--:--";
+            lastTimeCalculation = null;
+
+            return;
+        }
+
+        const formatted = formatTime(totalMinutes);
+        const description = getTimeDescription(totalMinutes);
+
+        timeResult.textContent = formatted;
+
+        if (timeResultDetails) {
+            timeResultDetails.textContent = description;
+        }
+
+        const operator = operation === "subtract" ? " − " : " + ";
+
+        const expressionText = values
+            .map(formatTime)
+            .join(operator);
+
+        lastTimeCalculation = {
+            expression: expressionText,
+            result: formatted,
+            totalMinutes,
+            type: "Time"
+        };
+    }
+
+    function createTimeRow(hours = 0, minutes = 0) {
+
+        const row = document.createElement("div");
+
+        row.className = "time-row";
+
+        row.innerHTML = `
+            <span class="time-row-number"></span>
+
+            <div class="time-input-group">
+                <label>Hours</label>
+                <input
+                    type="number"
+                    class="time-hours"
+                    min="0"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="00"
+                    value="${hours}">
+            </div>
+
+            <span class="time-colon">:</span>
+
+            <div class="time-input-group">
+                <label>Minutes</label>
+                <input
+                    type="number"
+                    class="time-minutes"
+                    min="0"
+                    max="59"
+                    step="1"
+                    inputmode="numeric"
+                    placeholder="00"
+                    value="${minutes}">
+            </div>
+
+            <button
+                class="remove-time-row"
+                type="button"
+                aria-label="Remove time">×</button>
+        `;
+
+        return row;
+    }
+
+    // ADD TIME ROW
+
+    if (addTimeRowButton && timeRows) {
+
+        addTimeRowButton.addEventListener("click", () => {
+
+            buttonFeedback();
+
+            const count = timeRows.querySelectorAll(".time-row").length;
+
+            if (count >= MAX_TIME_ROWS) {
+
+                if (timeError) {
+                    timeError.textContent =
+                        "Maximum 100 time entries allowed.";
+                }
+
+                return;
+            }
+
+            const row = createTimeRow();
+
+            timeRows.appendChild(row);
+
+            updateTimeRowNumbers();
+            updateTimeCalculation();
+
+            row.querySelector(".time-hours").focus();
+        });
+    }
+
+    // REMOVE TIME ROW
+
+    if (timeRows) {
+
+        timeRows.addEventListener("click", (event) => {
+
+            const removeButton = event.target.closest(".remove-time-row");
+
+            if (!removeButton) return;
+
+            buttonFeedback();
+
+            const rows = timeRows.querySelectorAll(".time-row");
+
+            if (rows.length <= 1) {
+
+                if (timeError) {
+                    timeError.textContent =
+                        "At least one time entry is required.";
+                }
+
+                return;
+            }
+
+            const row = removeButton.closest(".time-row");
+
+            if (row) {
+                row.remove();
+            }
+
+            updateTimeRowNumbers();
+            updateTimeCalculation();
+        });
+
+        // AUTOMATIC CALCULATION
+
+        timeRows.addEventListener("input", (event) => {
+
+            if (
+                event.target.classList.contains("time-hours") ||
+                event.target.classList.contains("time-minutes")
+            ) {
+                updateTimeCalculation();
+            }
+        });
+
+        timeRows.addEventListener("change", updateTimeCalculation);
+    }
+
+    // OPERATION CHANGE
+
+    if (timeOperation) {
+
+        timeOperation.addEventListener("change", () => {
+
+            buttonFeedback();
+            updateTimeCalculation();
+        });
+    }
+
+    // COPY RESULT
+
+    async function copyText(text) {
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+
+        const textarea = document.createElement("textarea");
+
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+
+        document.body.appendChild(textarea);
+
+        textarea.select();
+
+        const copied = document.execCommand("copy");
+
+        textarea.remove();
+
+        if (!copied) {
+            throw new Error("Copy failed");
+        }
+
+        return true;
+    }
+
+    if (copyTimeResultButton) {
+
+        copyTimeResultButton.addEventListener("click", async () => {
+
+            buttonFeedback();
+
+            updateTimeCalculation();
+
+            if (!lastTimeCalculation) return;
+
+            try {
+
+                await copyText(lastTimeCalculation.result);
+
+                saveHistory(
+                    lastTimeCalculation.expression,
+                    lastTimeCalculation.result,
+                    "Time"
+                );
+
+                const originalText = "Copy Result";
+
+                copyTimeResultButton.textContent = "Copied!";
+
+                setTimeout(() => {
+                    copyTimeResultButton.textContent = originalText;
+                }, 1500);
+
+            } catch (error) {
+
+                console.error("Copy error:", error);
+
+                if (timeError) {
+                    timeError.textContent =
+                        "Unable to copy. Please try again.";
+                }
+            }
+        });
+    }
+
+    // CLEAR TIME CALCULATOR
+
+    if (clearTimeCalculatorButton && timeRows) {
+
+        clearTimeCalculatorButton.addEventListener("click", () => {
+
+            buttonFeedback();
+
+            timeRows.innerHTML = "";
+
+            timeRows.appendChild(createTimeRow());
+
+            if (timeOperation) {
+                timeOperation.value = "add";
+            }
+
+            updateTimeRowNumbers();
+            updateTimeCalculation();
+
+            if (timeError) {
+                timeError.textContent = "";
+            }
+        });
+    }
+
+    // INITIAL TIME CALCULATION
+
+    updateTimeRowNumbers();
+    updateTimeCalculation();
+
+    // ==========================================
     // KEYBOARD
+    // ==========================================
+
     document.addEventListener("keydown", (event) => {
+
+        const target = event.target;
+
+        if (
+            target &&
+            (
+                target.tagName === "INPUT" ||
+                target.tagName === "TEXTAREA" ||
+                target.tagName === "SELECT" ||
+                target.isContentEditable
+            )
+        ) {
+            return;
+        }
 
         if (
             event.ctrlKey ||
@@ -734,7 +1284,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // ==========================================
     // MOBILE MENU
+    // ==========================================
+
     if (menuButton && sidebar) {
 
         menuButton.addEventListener("click", () => {
@@ -754,7 +1307,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // THEME
+    // ==========================================
+
     function applyTheme(theme) {
 
         document.body.classList.toggle(
@@ -787,7 +1343,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // ==========================================
     // SETTINGS API
+    // ==========================================
+
     window.MATHIX_SETTINGS = {
 
         getSound: () => soundEnabled,
@@ -835,7 +1394,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    // ==========================================
     // NAVIGATION
+    // ==========================================
+
     const navItems = document.querySelectorAll(".nav-item");
 
     navItems.forEach((item) => {
@@ -858,11 +1420,16 @@ document.addEventListener("DOMContentLoaded", () => {
             scientificMode = page === "scientific";
 
             if (calculatorPage) {
-                calculatorPage.hidden = scientificMode;
+                calculatorPage.hidden =
+                    page !== "basic" && page !== "home";
             }
 
             if (scientificPage) {
-                scientificPage.hidden = !scientificMode;
+                scientificPage.hidden = page !== "scientific";
+            }
+
+            if (timePage) {
+                timePage.hidden = page !== "time";
             }
 
             if (sidebar) {
@@ -870,10 +1437,15 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             updateDisplay();
+            updateTimeCalculation();
         });
     });
 
+    // ==========================================
     // INITIAL DISPLAY
+    // ==========================================
+
     updateDisplay();
 
 });
+```
