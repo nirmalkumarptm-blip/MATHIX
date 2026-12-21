@@ -1,4 +1,3 @@
-```javascript
 document.addEventListener("DOMContentLoaded", () => {
 
     // ==========================================
@@ -1386,4 +1385,4 @@ document.addEventListener("DOMContentLoaded", () => {
     console.log("MATHIX Calculator initialized successfully.");
 
 });
-```
+
