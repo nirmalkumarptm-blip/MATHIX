@@ -4,21 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#101828">
+    <meta name="theme-color" content="#000000">
 
     <title>MATHIX | Smart Calculator</title>
-
     <meta name="description" content="MATHIX - Your all-in-one offline smart calculator.">
 
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./assets/images/logo.png">
     <link rel="apple-touch-icon" href="./assets/images/logo.png">
-
     <link rel="stylesheet" href="./style.css">
 </head>
 
-<body>
-
+<body class="dark">
     <div id="app">
 
         <aside id="sidebar">
@@ -52,7 +49,7 @@
                 <button id="menuButton" aria-label="Toggle menu">☰</button>
 
                 <div class="page-heading">
-                    <h2 id="pageTitle">Calculator</h2>
+                    <h2 id="pageTitle">Basic Calculator</h2>
                     <p id="currentDate"></p>
                 </div>
 
@@ -61,15 +58,8 @@
 
             <section id="content">
 
+                <!-- BASIC CALCULATOR -->
                 <div id="calculatorPage">
-
-                    <div class="welcome-section">
-                        <div>
-                            <h1>Welcome to MATHIX</h1>
-                            <p>Your smart calculator for everything.</p>
-                        </div>
-                    </div>
-
                     <div class="calculator-container">
 
                         <div class="calculator-display">
@@ -78,7 +68,6 @@
                         </div>
 
                         <div id="calculatorButtons" class="calculator-buttons">
-
                             <button data-action="clear">AC</button>
                             <button data-action="delete">DEL</button>
                             <button data-value="%">%</button>
@@ -103,43 +92,87 @@
                             <button data-value="0">0</button>
                             <button data-value=".">.</button>
                             <button data-action="calculate">=</button>
+                        </div>
+                    </div>
+                </div>
 
+                <!-- SCIENTIFIC CALCULATOR -->
+                <div id="scientificPage" hidden>
+                    <div class="calculator-container scientific-container">
+
+                        <div class="scientific-toolbar">
+                            <span>ANGLE MODE</span>
+                            <button id="angleButton" data-mode="DEG">DEG</button>
+                        </div>
+
+                        <div class="calculator-display scientific-display">
+                            <div id="scientificExpression">0</div>
+                            <div id="scientificResult">0</div>
+                        </div>
+
+                        <div id="scientificButtons" class="scientific-buttons">
+
+                            <button data-action="clear">AC</button>
+                            <button data-action="delete">DEL</button>
+                            <button data-value="(">(</button>
+                            <button data-value=")">)</button>
+                            <button data-value="/">÷</button>
+
+                            <button data-function="sin">sin</button>
+                            <button data-function="cos">cos</button>
+                            <button data-function="tan">tan</button>
+                            <button data-value="^">xʸ</button>
+                            <button data-value="*">×</button>
+
+                            <button data-function="log">log</button>
+                            <button data-function="ln">ln</button>
+                            <button data-function="sqrt">√</button>
+                            <button data-action="square">x²</button>
+                            <button data-value="-">−</button>
+
+                            <button data-value="pi">π</button>
+                            <button data-value="e">e</button>
+                            <button data-value="%">%</button>
+                            <button data-action="sign">+/−</button>
+                            <button data-value="+">+</button>
+
+                            <button data-value="7">7</button>
+                            <button data-value="8">8</button>
+                            <button data-value="9">9</button>
+                            <button data-value=".">.</button>
+                            <button data-action="calculate">=</button>
+
+                            <button data-value="4">4</button>
+                            <button data-value="5">5</button>
+                            <button data-value="6">6</button>
+                            <button data-value="1">1</button>
+                            <button data-value="2">2</button>
+
+                            <button data-value="3">3</button>
+                            <button data-value="0">0</button>
                         </div>
 
                     </div>
-
                 </div>
 
             </section>
-
         </main>
-
     </div>
 
     <script src="./script.js"></script>
 
-    <!-- MATHIX Offline Service Worker Registration -->
     <script>
         if ("serviceWorker" in navigator) {
             window.addEventListener("load", () => {
-
                 navigator.serviceWorker.register("./service-worker.js")
                     .then((registration) => {
-                        console.log(
-                            "MATHIX Offline Support Activated",
-                            registration.scope
-                        );
+                        console.log("MATHIX Offline Support Activated", registration.scope);
                     })
                     .catch((error) => {
-                        console.error(
-                            "MATHIX Service Worker Error:",
-                            error
-                        );
+                        console.error("MATHIX Service Worker Error:", error);
                     });
-
             });
         }
     </script>
-
 </body>
 </html>
